@@ -85,7 +85,7 @@ def site_block(data, indent="      "):
             if f["setup"] == "partial":
                 text += f'<span class="line simple">{html.escape(f["simpleNote"])}</span>'
             if f["setup"] == "full":
-                text += f'<span class="needs">{FULL_NOTE}</span>'
+                text += f'<span class="needs"> ({FULL_NOTE})</span>'
             out.append(
                 f'      <li data-setup="{f["setup"]}"><svg><use href="#i-{f["icon"]}"/></svg>'
                 f'<div><b>{html.escape(f["name"])}</b>{text}</div></li>'

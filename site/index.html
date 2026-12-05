@@ -113,20 +113,6 @@
 
   <section id="everyday" class="everyday">
     <div class="wrap">
-      <div class="pair">
-        <img src="images/window-panel.png" alt="Nearside's menu-bar panel with clipboard history from the phone and the Mac (sample clips)" loading="lazy">
-        <div>
-          <h3>One clipboard</h3>
-          <p>Copy on one, paste on the other. Earlier clips stay in the menu bar.</p>
-        </div>
-      </div>
-      <div class="pair flip">
-        <img src="images/window-panel-notifications.png" alt="Nearside's panel: the phone's recent photos and its notifications, with their buttons (sample content)" loading="lazy">
-        <div>
-          <h3>Notifications</h3>
-          <p>Reply from your computer. Dismiss on one, gone on both.</p>
-        </div>
-      </div>
       <div id="features" class="board" data-show="full">
         <div class="board-head">
           <h2>What it does</h2>
@@ -134,8 +120,10 @@
             <button type="button" aria-pressed="true" data-show="full">Full setup</button>
             <button type="button" aria-pressed="false" data-show="simple">Simple setup</button>
           </div>
-          <p class="setup-about" data-for="full">Uses Android's Wireless debugging, which needs developer options. Everything works, and your computer installs the phone app.</p>
-          <p class="setup-about" data-for="simple" hidden>The Nearside app on its own, without developer options. You can move to the full setup later without pairing again.</p>
+          <div class="setup-abouts">
+            <p class="setup-about" data-for="full">Uses Android's Wireless debugging, which needs developer options. Everything works, and your computer installs the phone app.</p>
+            <p class="setup-about" data-for="simple">The Nearside app on its own, without developer options. You can move to the full setup later without pairing again.</p>
+          </div>
         </div>
       <!-- features:start -->
       <svg class="sprite" aria-hidden="true"><defs>
@@ -160,9 +148,9 @@
         <div class="group">
           <h3>Phone apps</h3>
           <ul>
-            <li data-setup="full"><svg><use href="#i-windows"/></svg><div><b>Phone apps in windows</b><span class="line">Each app in its own window, with its own sound.</span><span class="needs">Needs the full setup</span></div></li>
-            <li data-setup="full"><svg><use href="#i-lock"/></svg><div><b>Works with the phone locked</b><span class="line">The phone stays locked; the computer asks for Touch ID or Windows Hello.</span><span class="needs">Needs the full setup</span></div></li>
-            <li data-setup="full"><svg><use href="#i-grid"/></svg><div><b>A launcher</b><span class="line">Every phone app one shortcut away.</span><span class="needs">Needs the full setup</span></div></li>
+            <li data-setup="full"><svg><use href="#i-windows"/></svg><div><b>Phone apps in windows</b><span class="line">Each app in its own window, with its own sound.</span><span class="needs"> (Needs the full setup)</span></div></li>
+            <li data-setup="full"><svg><use href="#i-lock"/></svg><div><b>Works with the phone locked</b><span class="line">The phone stays locked; the computer asks for Touch ID or Windows Hello.</span><span class="needs"> (Needs the full setup)</span></div></li>
+            <li data-setup="full"><svg><use href="#i-grid"/></svg><div><b>A launcher</b><span class="line">Every phone app one shortcut away.</span><span class="needs"> (Needs the full setup)</span></div></li>
           </ul>
         </div>
         <div class="group">
@@ -172,7 +160,7 @@
             <li data-setup="both"><svg><use href="#i-message"/></svg><div><b>Text messages</b><span class="line">Read and send SMS in a Messages window.</span></div></li>
             <li data-setup="both"><svg><use href="#i-phone"/></svg><div><b>Incoming calls</b><span class="line">Answer, decline, or decline with a text.</span></div></li>
             <li data-setup="both"><svg><use href="#i-person"/></svg><div><b>Contacts and recent calls</b><span class="line">With their pictures, in a Calls window.</span></div></li>
-            <li data-setup="full"><svg><use href="#i-headset"/></svg><div><b>Calls through the computer</b><span class="line">Call from the computer and talk through its microphone and speakers.</span><span class="needs">Needs the full setup</span></div></li>
+            <li data-setup="full"><svg><use href="#i-headset"/></svg><div><b>Calls through the computer</b><span class="line">Call from the computer and talk through its microphone and speakers.</span><span class="needs"> (Needs the full setup)</span></div></li>
           </ul>
         </div>
         <div class="group">
@@ -181,7 +169,7 @@
             <li data-setup="partial"><svg><use href="#i-clipboard"/></svg><div><b>Clipboard</b><span class="line">Copy on one, paste on the other, with a history.</span><span class="line simple">From the computer to the phone; from the phone, share text to Nearside.</span></div></li>
             <li data-setup="both"><svg><use href="#i-photo"/></svg><div><b>Photos and screenshots</b><span class="line">The newest in the panel, all of them in a window, to drag out.</span></div></li>
             <li data-setup="both"><svg><use href="#i-arrows"/></svg><div><b>Files and links</b><span class="line">Both ways, by drag and drop or the share sheet.</span></div></li>
-            <li data-setup="full"><svg><use href="#i-folder"/></svg><div><b>The phone&#x27;s folders</b><span class="line">Download and Documents in a Files window.</span><span class="needs">Needs the full setup</span></div></li>
+            <li data-setup="full"><svg><use href="#i-folder"/></svg><div><b>The phone&#x27;s folders</b><span class="line">Download and Documents in a Files window.</span><span class="needs"> (Needs the full setup)</span></div></li>
           </ul>
         </div>
         <div class="group">
@@ -189,8 +177,8 @@
           <ul>
             <li data-setup="both"><svg><use href="#i-play"/></svg><div><b>Now playing</b><span class="line">In the panel and on the computer&#x27;s media keys.</span></div></li>
             <li data-setup="both"><svg><use href="#i-battery"/></svg><div><b>Phone status</b><span class="line">Battery, signal and network, and a low-battery note.</span></div></li>
-            <li data-setup="full"><svg><use href="#i-camera"/></svg><div><b>Webcam</b><span class="line">The phone&#x27;s camera in any video app.</span><span class="needs">Needs the full setup</span></div></li>
-            <li data-setup="full"><svg><use href="#i-cable"/></svg><div><b>Wi-Fi or USB</b><span class="line">Plug in a cable and it switches by itself.</span><span class="needs">Needs the full setup</span></div></li>
+            <li data-setup="full"><svg><use href="#i-camera"/></svg><div><b>Webcam</b><span class="line">The phone&#x27;s camera in any video app.</span><span class="needs"> (Needs the full setup)</span></div></li>
+            <li data-setup="full"><svg><use href="#i-cable"/></svg><div><b>Wi-Fi or USB</b><span class="line">Plug in a cable and it switches by itself.</span><span class="needs"> (Needs the full setup)</span></div></li>
           </ul>
         </div>
       </div>
@@ -259,7 +247,6 @@
         var show = button.dataset.show;
         board.dataset.show = show;
         buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
-        board.querySelectorAll('.setup-about').forEach(function (p) { p.hidden = p.dataset.for !== show; });
       });
     });
   })();
