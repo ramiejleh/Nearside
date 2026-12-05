@@ -8,6 +8,25 @@
     <language>en</language>
     <!-- releases: newest first -->
     <item>
+      <title>Nearside 0.9.0</title>
+      <pubDate>Sat, 05 Dec 2026 17:47:33 +0000</pubDate>
+      <sparkle:version>398</sparkle:version>
+      <sparkle:shortVersionString>0.9.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul>
+<li><b>Set up without developer options:</b> setup now offers a simple setup. Scan a code with the phone's camera, install the Nearside app from the page that opens, and it pairs. It has notifications, texts, calls, now playing, photos, files and the clipboard to the phone. Phone apps in windows, call sound on the Mac, the phone's folders, the webcam and USB need the full setup, with Wireless debugging. Move up any time with Get More Features, without pairing again.</li>
+<li><b>Calls window:</b> Calls in the panel shows your contacts with their pictures, your recent calls and a keypad. In the full setup, click Call to call through the Mac; it says Calling… straight away.</li>
+<li><b>Touch ID for texts, calls, photos and files:</b> the Messages, Calls, Photos and Files windows ask first, as phone apps do. One unlock covers them all.</li>
+<li><b>Settings in its own window,</b> in tabs: General, Notifications, Sharing, Phone apps, Phone and Help.</li>
+<li><b>Guides:</b> Settings, Help links to short guides, such as setting up Xiaomi, Redmi and POCO phones and what to do when the Mac can't find the phone. The phone app lists them too.</li>
+<li><b>Save Logs:</b> in Settings, Help, one file with what Nearside did on the Mac and the phone, to attach to a bug report. It never holds your messages, notifications or clipboard.</li>
+<li>The panel's buttons are icons, with their names when you point at them.</li>
+<li>On Xiaomi, Redmi and POCO phones, setup says which developer switch is missing.</li>
+<li>Opening setup again starts from the beginning, instead of showing "You're all set".</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/ramiejleh/Nearside/releases/download/v0.9.0/Nearside-0.9.0.zip" type="application/octet-stream" sparkle:edSignature="Y8dxvExzy9BTZEFEV/nfadzdVX8gjIgU/hNlHcN2lH5nobRd8m4GzSyfTxGg3NXn/aZF2t5x1TzyhBLD3OBsAg==" length="5634824"/>
+    </item>
+    <item>
       <title>Nearside 0.8.0</title>
       <pubDate>Fri, 04 Dec 2026 21:18:36 +0000</pubDate>
       <sparkle:version>350</sparkle:version>
