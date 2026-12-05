@@ -51,8 +51,24 @@ import Testing
         #expect(book.recentsLoaded && book.recentsProblem != nil && book.contactsProblem == nil)
         book.handle(["t": "phonebook-calls", "calls": []])
         #expect(book.recentsProblem == nil)
-        book.handle(["t": "call-place-failed", "reason": "permission"])
-        #expect(book.callProblem?.contains("allow Calls") == true)
+    }
+
+    @Test func picturesComeInBatchesWhileOpen() {
+        let book = PhoneBook()
+        var sent: [[String: Any]] = []
+        book.transport = { sent.append($0) }
+        book.isOpen = true
+        sent = []
+        let people = (1...25).map { ["name": "P\($0)", "photo": $0, "numbers": [["number": "5550\(1000 + $0)", "label": ""]]] as [String: Any] }
+        book.handle(["t": "phonebook-contacts", "contacts": people])
+        #expect(sent.count == 1 && (sent[0]["ids"] as? [Int64])?.count == 20)
+        book.handle(["t": "phonebook-calls", "calls": [call("55501003", "incoming", 1)]])
+        #expect(book.recents.first?.contact == 2) // P3
+        book.handle(["t": "phonebook-photos", "photos": [["id": 3, "jpeg": Data([1, 2]).base64EncodedString()]]])
+        #expect(book.photo(3) == Data([1, 2]))
+        #expect(sent.count == 2 && (sent[1]["ids"] as? [Int64])?.count == 5)
+        book.isOpen = false
+        #expect(book.photo(3) == nil)
     }
 
     @Test func fetchesOnlyWhileOpen() {

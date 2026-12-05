@@ -8,9 +8,10 @@ using Nearside.Engine;
 
 namespace Nearside;
 
-/// Calling from this PC: recent calls and contacts from the phone, and a keypad. The phone places
-/// the call; with Wireless debugging its sound comes to this PC. Nothing is kept here: the lists are
-/// fetched from the phone while the window is open (the same as the Mac's CallsWindow.swift).
+/// Calling from this PC: recent calls and contacts from the phone (with their pictures), and a
+/// keypad. The phone places the call and its sound comes to this PC, with Wireless debugging only:
+/// the simple setup shows the lists, and a note over the keypad on getting calling. Nothing is
+/// kept here: the lists are fetched while the window is open (as the Mac's CallsWindow.swift).
 public sealed class CallsWindow : Window
 {
     private readonly SelectorBar lists = new();
@@ -22,11 +23,18 @@ public sealed class CallsWindow : Window
     private readonly TextBlock match = new() { FontSize = 12, Foreground = Blocks.Secondary, HorizontalAlignment = HorizontalAlignment.Center, Text = " " };
     private readonly Button call = new() { HorizontalAlignment = HorizontalAlignment.Center, Width = 170, Padding = new Thickness(0, 8, 0, 8) };
     private readonly TextBlock soundNote = new() { FontSize = 12, Foreground = Blocks.Secondary, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
-    private readonly HyperlinkButton getMore = new() { Content = "Get More Features…", HorizontalAlignment = HorizontalAlignment.Center, FontSize = 12 };
-    private readonly InfoBar problem = new() { Severity = InfoBarSeverity.Error, IsClosable = true, Title = "Can't call", Margin = new Thickness(12, 12, 12, 0) };
-    private PhoneBookView? shownView;
+    private readonly Button getMore = new() { Content = "Get More Features…" };
+    /// Over the keypad in the simple setup: calling needs Wireless debugging, and the way to it.
+    private readonly Border lockedNote = new() { CornerRadius = new CornerRadius(8), Padding = new Thickness(14), Margin = new Thickness(14, 14, 14, 0),
+        VerticalAlignment = VerticalAlignment.Top };
+    private readonly StackPanel keypad = new() { Spacing = 14, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(18, 0, 18, 0) };
     private string shownKey = "";
-    private bool connected;
+    private bool connected, canCall;
+    /// Avatars waiting for their picture, by photo id; and pictures read already.
+    private readonly Dictionary<long, List<Border>> avatars = [];
+    private readonly Dictionary<long, Microsoft.UI.Xaml.Media.Imaging.BitmapImage> photos = [];
+    /// Opens setup at a page ("phone": the Wireless debugging steps).
+    public event Action<string>? SetupPageRequested;
 
     public CallsWindow()
     {
@@ -73,7 +81,7 @@ public sealed class CallsWindow : Window
         for (var i = 0; i < 3; i++) keys.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         for (var i = 0; i < 4; i++) keys.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         (string Key, string Letters)[] pad = [("1", ""), ("2", "ABC"), ("3", "DEF"), ("4", "GHI"), ("5", "JKL"), ("6", "MNO"),
-            ("7", "PQRS"), ("8", "TUV"), ("9", "WXYZ"), ("+", ""), ("0", ""), ("⌫", "")];
+            ("7", "PQRS"), ("8", "TUV"), ("9", "WXYZ"), ("+", ""), ("0", ""), ("\u232B", "")];
         for (var i = 0; i < pad.Length; i++)
         {
             var key = Key(pad[i].Key, pad[i].Letters);
@@ -84,21 +92,49 @@ public sealed class CallsWindow : Window
         call.Content = new StackPanel
         {
             Orientation = Orientation.Horizontal, Spacing = 8,
-            Children = { new FontIcon { Glyph = "", FontSize = 14 }, new TextBlock { Text = "Call" } },
+            Children = { new FontIcon { Glyph = "\uE717", FontSize = 14 }, new TextBlock { Text = "Call" } },
         };
         call.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
         call.Click += (_, _) => PlaceTyped();
-        getMore.Click += (_, _) => LockedPrompt.Show?.Invoke("Call sound on this PC");
-        problem.Closed += (_, _) => EngineHost.Command("phoneBookDismissProblem");
-        var keypad = new StackPanel
+        getMore.Click += (_, _) =>
         {
-            Spacing = 14, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(18, 0, 18, 0),
-            Children = { new StackPanel { Spacing = 2, Children = { number, match } }, keys, call, soundNote, getMore },
+            EngineHost.Command("useWirelessDebugging");
+            SetupPageRequested?.Invoke("phone");
+            Close();
+        };
+        foreach (var child in new UIElement[] { new StackPanel { Spacing = 2, Children = { number, match } }, keys, call, soundNote }) keypad.Children.Add(child);
+        lockedNote.Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"];
+        lockedNote.BorderBrush = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"];
+        lockedNote.BorderThickness = new Thickness(1);
+        getMore.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
+        lockedNote.Child = new StackPanel
+        {
+            Spacing = 8,
+            Children =
+            {
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal, Spacing = 8,
+                    Children =
+                    {
+                        new FontIcon { Glyph = "\uE72E", FontSize = 13 },
+                        new TextBlock { Text = "Calling needs Wireless debugging", FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap },
+                    },
+                },
+                new TextBlock
+                {
+                    Text = "The simple setup shows your contacts and recent calls. To call from this PC, with the sound here, get more features. Your phone stays paired.",
+                    FontSize = 12, Foreground = Blocks.Secondary, TextWrapping = TextWrapping.Wrap,
+                },
+                getMore,
+            },
         };
         var right = new Grid { Background = (Brush)Application.Current.Resources["LayerFillColorDefaultBrush"] };
+        right.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        right.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        right.Children.Add(lockedNote);
+        Grid.SetRow(keypad, 1);
         right.Children.Add(keypad);
-        problem.VerticalAlignment = VerticalAlignment.Top;
-        right.Children.Add(problem);
 
         var split = new Grid();
         split.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -126,7 +162,7 @@ public sealed class CallsWindow : Window
         AppWindow.Move(new Windows.Graphics.PointInt32(area.X + (area.Width - AppWindow.Size.Width) / 2,
                                                          area.Y + (area.Height - AppWindow.Size.Height) / 2));
         Activate();
-        number.Focus(FocusState.Programmatic);
+        if (canCall) number.Focus(FocusState.Programmatic);
     }
 
     private string Showing => lists.SelectedItem?.Tag as string ?? "recents";
@@ -137,13 +173,13 @@ public sealed class CallsWindow : Window
     {
         var view = s.PhoneBook;
         connected = s.Connected;
-        var simple = s.Locked.Contains("callAudio");
-        soundNote.Text = simple
-            ? "Calls you place here talk on your phone. Call sound on this PC needs Wireless debugging."
-            : "Calls you place here talk through this PC. Move one to the phone from its card.";
-        getMore.Visibility = simple ? Visibility.Visible : Visibility.Collapsed;
-        problem.Message = view?.CallProblem ?? "";
-        problem.IsOpen = view?.CallProblem != null;
+        canCall = view?.CanCall ?? !s.Locked.Contains("callAudio");
+        soundNote.Text = "Calls you place here talk through this PC. Move one to the phone from its card.";
+        soundNote.Visibility = canCall ? Visibility.Visible : Visibility.Collapsed;
+        lockedNote.Visibility = canCall ? Visibility.Collapsed : Visibility.Visible;
+        keypad.Opacity = canCall ? 1 : 0.35;
+        keypad.IsHitTestVisible = canCall;
+        number.IsEnabled = canCall;
         UpdateKeypad();
 
         // Why there's nothing to show, if so.
@@ -176,16 +212,71 @@ public sealed class CallsWindow : Window
         }
         notice.Visibility = notice.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         rows.Visibility = notice.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        if (view == null || rows.Visibility != Visibility.Visible) { shownView = null; return; }
+        if (view == null || rows.Visibility != Visibility.Visible) { shownKey = ""; return; }
 
-        // Rebuilt only when the lists, the tab or the search changed (not for every other change).
-        var key = Showing + "\n" + search.Text;
-        if (!force && ReferenceEquals(view, shownView) && key == shownKey) return;
-        shownView = view;
-        shownKey = key;
-        rows.Items.Clear();
-        if (Showing == "recents") foreach (var r in view.Recents) rows.Items.Add(RecentRow(r));
-        else foreach (var c in Found(view)) rows.Items.Add(ContactRow(c));
+        // Rebuilt only when the lists, the tab or the search changed: a batch of pictures arriving
+        // only fills in their avatars.
+        var key = string.Join("\n", Showing, search.Text, canCall, view.Contacts.Count,
+            string.Join("|", view.Contacts.Select(c => c.Name + c.Numbers.Count)).GetHashCode(),
+            string.Join("|", view.Recents.Select(r => $"{r.Date}{r.Kind}{r.Count}{r.Name}")).GetHashCode());
+        if (force || key != shownKey)
+        {
+            shownKey = key;
+            avatars.Clear();
+            rows.Items.Clear();
+            if (Showing == "recents") foreach (var r in view.Recents) rows.Items.Add(RecentRow(r));
+            else foreach (var c in Found(view)) rows.Items.Add(ContactRow(c));
+        }
+        foreach (var part in view.PhotosReady.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (long.TryParse(part, out var id) && avatars.Remove(id, out var waiting) && LoadPhoto(id) is { } image)
+            {
+                foreach (var avatar in waiting) avatar.Child = new Image { Source = image, Stretch = Stretch.UniformToFill };
+            }
+        }
+    }
+
+    /// A round avatar: the contact's picture once it's here, their initials (or a person) until then.
+    private Border Avatar(string title, bool isNumber, long? photo)
+    {
+        var initials = isNumber ? "" : string.Concat(title.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpper(w[0])));
+        var border = new Border
+        {
+            Width = 34, Height = 34, CornerRadius = new CornerRadius(17), VerticalAlignment = VerticalAlignment.Center,
+            Background = (Brush)Application.Current.Resources["SubtleFillColorSecondaryBrush"],
+            Child = initials.Length > 0
+                ? new TextBlock { Text = initials, FontSize = 12, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+                : new FontIcon { Glyph = "\uE77B", FontSize = 15, Foreground = Blocks.Secondary },
+        };
+        if (photo is { } id)
+        {
+            if (!avatars.TryGetValue(id, out var list)) avatars[id] = list = [];
+            list.Add(border);
+        }
+        return border;
+    }
+
+    /// A contact's picture, read from the engine once.
+    private unsafe Microsoft.UI.Xaml.Media.Imaging.BitmapImage? LoadPhoto(long id)
+    {
+        if (photos.TryGetValue(id, out var cached)) return cached;
+        var p = Native.ContactPhoto(id, out var length);
+        if (p == null) return null;
+        byte[] jpeg;
+        try { jpeg = new ReadOnlySpan<byte>(p, length).ToArray(); }
+        finally { Native.Free(p); }
+        var image = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage { DecodePixelWidth = 68 };
+        photos[id] = image;
+        _ = LoadAsync(image, jpeg);
+        return image;
+    }
+
+    private static async Task LoadAsync(Microsoft.UI.Xaml.Media.Imaging.BitmapImage image, byte[] jpeg)
+    {
+        using var stream = new Windows.Storage.Streams.InMemoryRandomAccessStream();
+        await stream.WriteAsync(System.Runtime.InteropServices.WindowsRuntime.WindowsRuntimeBufferExtensions.AsBuffer(jpeg));
+        stream.Seek(0);
+        await image.SetSourceAsync(stream);
     }
 
     /// Contacts whose name or number has the search (the core's PhoneBook.search, here on the PC).
@@ -217,27 +308,36 @@ public sealed class CallsWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var icon = new FontIcon
-        {
-            Glyph = r.Kind switch { "outgoing" => "", "incoming" => "", "blocked" => "", _ => "" },
-            FontSize = 13, Width = 18, VerticalAlignment = VerticalAlignment.Center,
-            Foreground = missed ? red : Blocks.Secondary,
-        };
-        grid.Children.Add(icon);
+        grid.Children.Add(Avatar(r.Title, r.Name == null, r.Photo));
         var words = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
         var title = new TextBlock { Text = r.Title, TextTrimming = TextTrimming.CharacterEllipsis };
         if (missed) title.Foreground = red;
         words.Children.Add(title);
-        words.Children.Add(new TextBlock { Text = string.Join(", ", parts), FontSize = 12, Foreground = Blocks.Secondary, TextTrimming = TextTrimming.CharacterEllipsis });
+        words.Children.Add(new StackPanel
+        {
+            Orientation = Orientation.Horizontal, Spacing = 5,
+            Children =
+            {
+                new FontIcon
+                {
+                    Glyph = r.Kind switch { "outgoing" => "\uE72A", "incoming" => "\uE72B", "blocked" => "\uE733", _ => "\uE717" },
+                    FontSize = 10, Foreground = missed ? red : Blocks.Secondary,
+                },
+                new TextBlock { Text = string.Join(", ", parts), FontSize = 12, Foreground = missed ? red : Blocks.Secondary, TextTrimming = TextTrimming.CharacterEllipsis },
+            },
+        });
         Grid.SetColumn(words, 1);
         grid.Children.Add(words);
         var when = new TextBlock { Text = When(r.When), FontSize = 12, Foreground = Blocks.Secondary, VerticalAlignment = VerticalAlignment.Center };
         Grid.SetColumn(when, 2);
         grid.Children.Add(when);
-        var button = CallButton(r.Dialable, () => Place(r.Number));
-        Grid.SetColumn(button, 3);
-        grid.Children.Add(button);
-        if (r.Dialable) grid.DoubleTapped += (_, _) => Place(r.Number);
+        if (canCall && r.Dialable)
+        {
+            var button = CallButton(true, () => Place(r.Number));
+            Grid.SetColumn(button, 3);
+            grid.Children.Add(button);
+            grid.DoubleTapped += (_, _) => Place(r.Number);
+        }
         return grid;
     }
 
@@ -247,22 +347,18 @@ public sealed class CallsWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var initials = string.Concat(c.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpper(w[0])));
-        grid.Children.Add(new Border
-        {
-            Width = 32, Height = 32, CornerRadius = new CornerRadius(16), VerticalAlignment = VerticalAlignment.Center,
-            Background = (Brush)Application.Current.Resources["SubtleFillColorSecondaryBrush"],
-            Child = new TextBlock { Text = initials, FontSize = 12, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
-        });
+        grid.Children.Add(Avatar(c.Name, false, c.Photo));
         var words = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
         words.Children.Add(new TextBlock { Text = c.Name, TextTrimming = TextTrimming.CharacterEllipsis });
         words.Children.Add(new TextBlock
         {
-            Text = c.Numbers.Count == 1 ? Line(c.Numbers[0]) : $"{c.Numbers.Count} numbers",
-            FontSize = 12, Foreground = Blocks.Secondary, TextTrimming = TextTrimming.CharacterEllipsis,
+            // Without calling, every number: the list is for looking them up.
+            Text = c.Numbers.Count == 1 || !canCall ? string.Join("\n", c.Numbers.Select(Line)) : $"{c.Numbers.Count} numbers",
+            FontSize = 12, Foreground = Blocks.Secondary, TextTrimming = TextTrimming.CharacterEllipsis, IsTextSelectionEnabled = !canCall,
         });
         Grid.SetColumn(words, 1);
         grid.Children.Add(words);
+        if (!canCall) return grid;
         Button button;
         if (c.Numbers.Count == 1)
         {
@@ -295,7 +391,7 @@ public sealed class CallsWindow : Window
     {
         var button = new Button
         {
-            Content = new FontIcon { Glyph = "", FontSize = 13 }, Width = 34, Height = 34, Padding = new Thickness(0),
+            Content = new FontIcon { Glyph = "\uE717", FontSize = 13 }, Width = 34, Height = 34, Padding = new Thickness(0),
             CornerRadius = new CornerRadius(17), IsEnabled = enabled, VerticalAlignment = VerticalAlignment.Center,
         };
         ToolTipService.SetToolTip(button, enabled ? "Call" : "Not a number Nearside can call");
@@ -306,18 +402,18 @@ public sealed class CallsWindow : Window
     private Button Key(string key, string letters)
     {
         var face = new StackPanel { Spacing = 0, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        if (key == "⌫") face.Children.Add(new FontIcon { Glyph = "", FontSize = 18 });
+        if (key == "\u232B") face.Children.Add(new FontIcon { Glyph = "\uE750", FontSize = 18 });
         else
         {
             face.Children.Add(new TextBlock { Text = key, FontSize = 22, HorizontalAlignment = HorizontalAlignment.Center });
             face.Children.Add(new TextBlock { Text = letters, FontSize = 9, FontWeight = FontWeights.SemiBold, Foreground = Blocks.Secondary, Height = 12, HorizontalAlignment = HorizontalAlignment.Center });
         }
         var button = new Button { Content = face, Width = 60, Height = 60, CornerRadius = new CornerRadius(30), Padding = new Thickness(0) };
-        if (key == "⌫") button.Style = (Style)Application.Current.Resources["SubtleButtonStyle"];
-        AutomationProperties(button, key == "⌫" ? "Delete" : key);
+        if (key == "\u232B") button.Style = (Style)Application.Current.Resources["SubtleButtonStyle"];
+        AutomationProperties(button, key == "\u232B" ? "Delete" : key);
         button.Click += (_, _) =>
         {
-            if (key == "⌫") { if (number.Text.Length > 0) number.Text = number.Text[..^1]; }
+            if (key == "\u232B") { if (number.Text.Length > 0) number.Text = number.Text[..^1]; }
             else if (key != "+" || number.Text.Length == 0) number.Text += key;
             number.SelectionStart = number.Text.Length;
         };
@@ -329,7 +425,7 @@ public sealed class CallsWindow : Window
 
     private void UpdateKeypad()
     {
-        call.IsEnabled = connected && Dialable(number.Text);
+        call.IsEnabled = canCall && connected && Dialable(number.Text);
         var digits = new string(number.Text.Where(char.IsDigit).ToArray());
         string? name = null;
         if (digits.Length >= 6 && EngineHost.Current.PhoneBook is { } view)
@@ -341,7 +437,7 @@ public sealed class CallsWindow : Window
 
     private void PlaceTyped()
     {
-        if (connected && Dialable(number.Text)) Place(number.Text);
+        if (canCall && connected && Dialable(number.Text)) Place(number.Text);
     }
 
     private static void Place(string n)

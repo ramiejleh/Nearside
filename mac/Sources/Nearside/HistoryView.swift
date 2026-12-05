@@ -80,7 +80,7 @@ struct HistoryView: View {
                                            isNew: highlighted.contains(item.id),
                                            now: context.date,
                                            onUse: { engine.use(item) },
-                                           onCall: engine.state == .connected ? { engine.calls.place($0) } : nil,
+                                           onCall: engine.state == .connected && engine.canPlaceCalls ? { engine.calls.place($0) } : nil,
                                            onDelete: {
                                                withAnimation(.easeOut(duration: 0.2)) { engine.delete(item) }
                                            })

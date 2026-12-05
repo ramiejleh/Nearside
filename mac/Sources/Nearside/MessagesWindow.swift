@@ -104,7 +104,7 @@ struct MessagesView: View {
         } else if !store.loaded {
             ProgressView("Loading texts from your \(engine.phoneName)…")
         } else if let id = store.selected, let thread = store.threads.first(where: { $0.id == id }) {
-            ConversationView(store: store, thread: thread, call: { engine.calls.place($0) })
+            ConversationView(store: store, thread: thread, call: engine.canPlaceCalls ? { engine.calls.place($0) } : nil)
         } else {
             ContentUnavailableView("Pick a conversation", systemImage: "bubble.left.and.bubble.right",
                                    description: Text("Texts and picture messages. RCS chats stay in Google Messages (reply to those from their notifications)."))
@@ -163,12 +163,16 @@ struct Avatar: View {
     let title: String
     let isNumber: Bool
     var isGroup = false
+    /// The contact's own picture (JPEG), when the phone has one.
+    var photo: Data? = nil
 
     var body: some View {
         let initials = title.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined()
         ZStack {
             Circle().fill(color.gradient)
-            if isGroup {
+            if let photo, let image = NSImage(data: photo) {
+                Image(nsImage: image).resizable().scaledToFill().clipShape(Circle())
+            } else if isGroup {
                 Image(systemName: "person.2.fill").font(.system(size: 13)).foregroundStyle(.white)
             } else if isNumber || initials.isEmpty {
                 Image(systemName: "person.fill").font(.system(size: 14)).foregroundStyle(.white)
@@ -189,7 +193,8 @@ struct Avatar: View {
 private struct ConversationView: View {
     let store: MessagesStore
     let thread: MessagesStore.Thread
-    let call: (String) -> Void
+    /// Nil in the simple setup: calling from here needs Wireless debugging.
+    let call: ((String) -> Void)?
     @State private var draft = ""
 
     private static let bottom = "bottom"
@@ -228,7 +233,7 @@ private struct ConversationView: View {
         .navigationTitle(thread.title)
         .navigationSubtitle(thread.isGroup ? "\(thread.members.count + 1) people" : thread.name == nil ? "" : thread.address)
         .toolbar {
-            if !thread.isGroup, PhoneCalls.dialable(thread.address) != nil {
+            if !thread.isGroup, PhoneCalls.dialable(thread.address) != nil, let call {
                 ToolbarItem {
                     Button { call(thread.address) } label: { Label("Call", systemImage: "phone") }
                         .help("Call \(thread.title) from your phone")

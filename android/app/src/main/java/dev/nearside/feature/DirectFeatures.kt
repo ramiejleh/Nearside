@@ -4,13 +4,9 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
-import android.content.pm.PackageManager
 import android.media.session.MediaSessionManager
-import android.net.Uri
-import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.telecom.TelecomManager
 import android.util.Log
 import dev.nearside.NotificationMirror
 import dev.nearside.direct.DirectServer
@@ -83,22 +79,5 @@ object DirectFeatures {
                 DirectServer.sessions.filter { it.id in watchers }.forEach { it.send(JSONObject(change.toString())) }
             }
         }
-    }
-
-    /**
-     * Calling a number from a computer; needs the phone permission (asked in the setup). When it
-     * can't, the computer hears why: {"t":"call-place-failed","reason":"permission"|"failed"}.
-     */
-    fun placeCall(context: Context, msg: JSONObject) {
-        val number = dev.nearside.helper.Calls.dialable(msg.optString("number")) ?: return
-        fun failed(reason: String) {
-            dev.nearside.Trace.note("call-place failed: $reason")
-            dev.nearside.link.HelperConnection.reply(msg, JSONObject().put("t", "call-place-failed").put("reason", reason))
-        }
-        if (context.checkSelfPermission(android.Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
-            return failed("permission")
-        }
-        runCatching { context.getSystemService(TelecomManager::class.java).placeCall(Uri.fromParts("tel", number, null), Bundle()) }
-            .onFailure { Log.i(TAG, "direct: placing a call failed: $it"); failed("failed") }
     }
 }

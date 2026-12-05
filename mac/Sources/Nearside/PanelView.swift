@@ -119,32 +119,30 @@ struct PanelView: View {
             HStack(spacing: 6) {
                 let connected = engine.state == .connected
                 if connected {
-                HeaderButton(title: "Apps", symbol: "apps.iphone", enabled: connected && !showingSettings,
+                // Only icons (each says what it is when hovered), so every one fits.
+                HeaderButton(title: "", symbol: "apps.iphone", enabled: connected && !showingSettings,
                              locked: !engine.isAvailable(.phoneApps),
                              help: "Open a phone app on your Mac") {
                     if engine.isAvailable(.phoneApps) { openApps() } else { locked = "Phone apps in windows" }
                 }
                 if engine.textMessages {
-                    HeaderButton(title: "Messages", symbol: "message", enabled: !showingSettings,
+                    HeaderButton(title: "", symbol: "message", enabled: !showingSettings,
                                  help: "Text messages", action: openMessages)
                 }
-                HeaderButton(title: "Calls", symbol: "phone", enabled: !showingSettings,
+                HeaderButton(title: "", symbol: "phone", enabled: !showingSettings,
                              help: "Call a contact or a number from your \(engine.phoneName)", action: openCalls)
-                HeaderButton(title: "Files", symbol: "folder", enabled: !showingSettings,
+                HeaderButton(title: "", symbol: "folder", enabled: !showingSettings,
                              locked: !engine.isAvailable(.files),
                              help: "Your \(engine.phoneName)'s Download and Documents folders") {
                     if engine.isAvailable(.files) { openFiles() } else { locked = "Browsing the phone's files" }
                 }
-                // Only the icon, as Settings, so the labelled ones fit.
                 HeaderButton(title: "", symbol: "paperplane", enabled: connected && !showingSettings,
                              help: "Send files to your \(engine.phoneName) (or drop them here)", action: chooseFiles)
-                    .frame(maxWidth: 34)
                 }
-                // Only the icon while connected, so the phone's buttons fit beside it.
+                // Only the icon while connected, as the others; alone (not connected), with its name.
                 HeaderButton(title: connected ? "" : "Settings", symbol: showingSettings ? "xmark" : "gearshape", selected: showingSettings,
                              help: showingSettings ? "Close settings" : "Settings") { showingSettings.toggle() }
                     .keyboardShortcut(",", modifiers: .command)
-                    .frame(maxWidth: connected ? 34 : .infinity)
             }
         }
         .padding(.horizontal, 14)

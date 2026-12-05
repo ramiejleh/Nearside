@@ -62,19 +62,17 @@ object AppFeatures {
 
     object Calls : PhoneFeature {
         override val id = "calls"
-        override val types = setOf("call-action", "call-place")
+        // Placing a call ("call-place") is the helper's: calling from a computer needs Wireless debugging.
+        override val types = setOf("call-action")
         override fun handle(context: Context, msg: JSONObject) {
-            when (msg.optString("t")) {
-                "call-action" -> NotificationMirror.instance?.callAction(msg.optString("key"), msg.optString("do"))
-                "call-place" -> DirectFeatures.placeCall(context, msg) // direct link only; the helper places it otherwise
-            }
+            NotificationMirror.instance?.callAction(msg.optString("key"), msg.optString("do"))
         }
     }
 
     /** The computer's Calls window: contacts and recent calls (placing one is Calls' "call-place"). */
     object Dialer : PhoneFeature {
         override val id = "dialer"
-        override val types = setOf("phonebook-contacts", "phonebook-calls")
+        override val types = setOf("phonebook-contacts", "phonebook-calls", "phonebook-photos")
         override fun handle(context: Context, msg: JSONObject) = PhoneBook.handle(context, msg)
     }
 

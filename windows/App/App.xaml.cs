@@ -228,6 +228,7 @@ public partial class App : Application
         if (callsWindow == null)
         {
             callsWindow = new CallsWindow();
+            callsWindow.SetupPageRequested += OpenSetupAt;
             callsWindow.Closed += (_, _) => callsWindow = null;
         }
         callsWindow.ShowCentered();

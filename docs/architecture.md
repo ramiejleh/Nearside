@@ -199,9 +199,10 @@ conversation read also presses that conversation notification's "Mark as read" a
 - **The Calls window** (`PhoneBook` in core, `CallsWindow` on each computer) shows the phone's
   contacts and recent calls and has a keypad. While it's open the computer asks the app
   (`PhoneBook.kt`) for `phonebook-contacts` and `phonebook-calls` (`READ_CONTACTS`,
-  `READ_CALL_LOG`); the app says `phonebook-changed` when either changes. Calls are placed with
-  `call-place`: by the helper with Wireless debugging, by the app (`CALL_PHONE`) in the simple
-  setup, which answers `call-place-failed` when it can't.
+  `READ_CALL_LOG`), then for contacts' thumbnails 20 at a time (`phonebook-photos`); the app
+  says `phonebook-changed` when either list changes. Calls are placed with `call-place`, by the
+  helper, so only with Wireless debugging (the call's sound comes to the computer); the simple
+  setup shows the lists, with a note over the keypad on getting calling.
 - **Missed calls** are the Phone app's own notification, mirrored with its buttons.
 - **A phone call's sound on the computer** (`CallAudio` in the helper, `CallAudioSession` on the
   computer): a "call" stream on the display socket (role 4, same tickets and proofs). The helper

@@ -202,31 +202,19 @@ public sealed partial class PanelWindow : Window
         FilesIcon.Glyph = s.Locked.Contains("files") ? "\uE72E" : "\uE8B7";
         ToolTipService.SetToolTip(PhoneButton, s.Locked.Contains("phoneApps") ? "Needs Wireless debugging" : "Open a phone app on this PC");
         ToolTipService.SetToolTip(FilesButton, s.Locked.Contains("files") ? "Needs Wireless debugging" : "Your phone's Download and Documents folders");
-        // Connected, Settings is only its icon (as on the Mac), so the others have room; the
-        // shown ones share the rest. Not connected, it's the only button, full width.
+        // Connected, every button is only its icon (as on the Mac); the ones shown share the row
+        // equally. Not connected, Settings is alone, with its name.
         var alone = !s.Connected;
         SettingsLabel.Visibility = alone ? Visibility.Visible : Visibility.Collapsed;
-        SettingsContent.Width = alone ? 72 : double.NaN;
-        ButtonRow.ColumnDefinitions[5].Width = alone ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
-        SettingsButton.MinWidth = alone ? 0 : 36;
         ToolTipService.SetToolTip(SettingsButton, "Settings");
-        // The labelled buttons shown take the first columns, each as wide as its label needs
-        // (star widths in proportion), so a long one ("Messages") is never shrunk.
-        var row = new Button[] { PhoneButton, MessagesButton, CallsButton, FilesButton }
+        var row = new FrameworkElement[] { PhoneButton, MessagesButton, CallsButton, FilesButton, SendFilesButton, SettingsButton }
             .Where(b => b.Visibility == Visibility.Visible).ToList();
-        for (var i = 0; i < 4; i++)
+        if (ButtonRow.ColumnDefinitions.Count != row.Count)
         {
-            if (i < row.Count)
-            {
-                Grid.SetColumn(row[i], i);
-                row[i].Margin = new Thickness(0, 0, 6, 0); // gaps by margin: an empty column adds none
-                row[i].Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-                ButtonRow.ColumnDefinitions[i].Width = new GridLength(Math.Max(1, row[i].DesiredSize.Width), GridUnitType.Star);
-            }
-            else ButtonRow.ColumnDefinitions[i].Width = new GridLength(0);
+            ButtonRow.ColumnDefinitions.Clear();
+            foreach (var _ in row) ButtonRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         }
-        Grid.SetColumn(SettingsButton, alone ? 0 : 5);
-        Grid.SetColumnSpan(SettingsButton, alone ? 6 : 1);
+        for (var i = 0; i < row.Count; i++) Grid.SetColumn(row[i], i);
 
         SetupPrompt.Visibility = s.NeedsSetup ? Visibility.Visible : Visibility.Collapsed;
         Main.Visibility = s.NeedsSetup ? Visibility.Collapsed : Visibility.Visible;

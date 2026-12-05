@@ -29,7 +29,7 @@ extension MessagesStore: Feature {
 
 extension PhoneBook: Feature {
     var featureID: FeatureID { .dialer }
-    var messageTypes: Set<String> { ["phonebook-contacts", "phonebook-calls", "phonebook-error", "phonebook-changed", "call-place-failed"] }
+    var messageTypes: Set<String> { ["phonebook-contacts", "phonebook-calls", "phonebook-photos", "phonebook-error", "phonebook-changed"] }
     func receive(_ message: [String: Any]) { handle(message) }
     // Lists may have changed while the phone was away.
     func appLinked() { if isOpen { refresh() } }

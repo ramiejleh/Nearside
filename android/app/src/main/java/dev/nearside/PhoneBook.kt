@@ -17,14 +17,17 @@ import org.json.JSONObject
 /**
  * Contacts and recent calls for the computer's Calls window, over either link:
  *   ← {"t":"phonebook-contacts","req"} → {"t":"phonebook-contacts","req","contacts":[…]}
- *        a contact: "name","numbers":[{"number","label"}],"starred"
+ *        a contact: "name","numbers":[{"number","label"}],"starred", and "photo" (its id) if it has one
+ *   ← {"t":"phonebook-photos","req","ids":[…]} → {"t":"phonebook-photos","req","photos":[{"id","jpeg"}]}
+ *        contacts' small pictures (base64), at most 20 a request
  *   ← {"t":"phonebook-calls","req"}    → {"t":"phonebook-calls","req","calls":[…]}
  *        a call: "number","name"?,"date","duration" (seconds),"kind" (incoming, outgoing,
  *        missed, rejected, blocked or voicemail)
  *   → {"t":"phonebook-error","req","list":"contacts"|"calls","reason":"permission"}
  *   → {"t":"phonebook-changed"}        contacts or the call log changed
  * Needs READ_CONTACTS and READ_CALL_LOG: granted by the computer over adb with Wireless debugging,
- * asked for by the app's checklist in the simple setup. Placing a call is "call-place" (Calls).
+ * asked for by the app's checklist in the simple setup. Placing a call is the helper's "call-place"
+ * (Wireless debugging only).
  */
 object PhoneBook {
     private const val MAX_NUMBERS = 6000
@@ -38,14 +41,16 @@ object PhoneBook {
         handler.post {
             val req = msg.opt("req")
             val type = msg.optString("t")
-            val list = if (type == "phonebook-calls") "calls" else "contacts"
+            val list = if (type == "phonebook-calls") "calls" else "contacts" // photos are contacts' too
             val permission = if (list == "calls") Manifest.permission.READ_CALL_LOG else Manifest.permission.READ_CONTACTS
             val reply = if (context.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
                 JSONObject().put("t", "phonebook-error").put("req", req).put("list", list).put("reason", "permission")
             } else runCatching {
                 observe(context)
-                when (list) {
-                    "calls" -> JSONObject().put("t", "phonebook-calls").put("req", req).put("calls", calls(context))
+                when (type) {
+                    "phonebook-calls" -> JSONObject().put("t", "phonebook-calls").put("req", req).put("calls", calls(context))
+                    "phonebook-photos" -> JSONObject().put("t", "phonebook-photos").put("req", req)
+                        .put("photos", photos(context, msg.optJSONArray("ids")))
                     else -> JSONObject().put("t", "phonebook-contacts").put("req", req).put("contacts", contacts(context))
                 }
             }.getOrElse {
@@ -58,13 +63,14 @@ object PhoneBook {
 
     /** Everyone with a phone number, by name; each number once. */
     private fun contacts(context: Context): JSONArray {
-        data class Contact(val name: String, val starred: Boolean, val numbers: JSONArray, val seen: HashSet<String>)
+        data class Contact(val name: String, val starred: Boolean, val photo: Boolean, val numbers: JSONArray, val seen: HashSet<String>)
         val byId = LinkedHashMap<Long, Contact>()
         context.contentResolver.query(
             ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
             arrayOf(ContactsContract.CommonDataKinds.Phone.CONTACT_ID, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY,
                 ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.TYPE,
-                ContactsContract.CommonDataKinds.Phone.LABEL, ContactsContract.CommonDataKinds.Phone.STARRED),
+                ContactsContract.CommonDataKinds.Phone.LABEL, ContactsContract.CommonDataKinds.Phone.STARRED,
+                ContactsContract.CommonDataKinds.Phone.PHOTO_THUMBNAIL_URI),
             null, null, "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY} COLLATE LOCALIZED ASC",
         )?.use { c ->
             var rows = 0
@@ -72,7 +78,7 @@ object PhoneBook {
                 val number = c.getString(2)?.trim().orEmpty()
                 if (number.isEmpty()) continue
                 val name = c.getString(1)?.trim().orEmpty().ifEmpty { number }
-                val contact = byId.getOrPut(c.getLong(0)) { Contact(name, c.getInt(5) == 1, JSONArray(), HashSet()) }
+                val contact = byId.getOrPut(c.getLong(0)) { Contact(name, c.getInt(5) == 1, !c.isNull(6), JSONArray(), HashSet()) }
                 // The same number saved twice (with and without the country code, from two accounts).
                 val key = number.filter(Char::isDigit).takeLast(8).ifEmpty { number }
                 if (!contact.seen.add(key)) continue
@@ -81,8 +87,26 @@ object PhoneBook {
             }
         }
         return JSONArray().apply {
-            byId.values.forEach { put(JSONObject().put("name", it.name).put("starred", it.starred).put("numbers", it.numbers)) }
+            byId.forEach { (id, it) ->
+                put(JSONObject().put("name", it.name).put("starred", it.starred).put("numbers", it.numbers)
+                    .apply { if (it.photo) put("photo", id) })
+            }
         }
+    }
+
+    /** Contacts' thumbnails (the small picture Android keeps, already JPEG), by contact id. */
+    private fun photos(context: Context, ids: JSONArray?): JSONArray {
+        val out = JSONArray()
+        for (i in 0 until minOf(ids?.length() ?: 0, 20)) {
+            val id = ids!!.optLong(i, -1).takeIf { it > 0 } ?: continue
+            val uri = android.content.ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, id)
+            val bytes = runCatching {
+                ContactsContract.Contacts.openContactPhotoInputStream(context.contentResolver, uri, false)?.use { it.readBytes() }
+            }.getOrNull() ?: continue
+            if (bytes.size > 64_000) continue
+            out.put(JSONObject().put("id", id).put("jpeg", android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)))
+        }
+        return out
     }
 
     /** The newest calls, newest first. */

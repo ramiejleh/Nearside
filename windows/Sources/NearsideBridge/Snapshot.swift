@@ -17,7 +17,7 @@ enum Snapshot {
         ("library", library),
         ("files", files),
         ("messages", { e in e.messages.isOpen ? ["messages": messages(e.messages)] : [:] }),
-        ("phonebook", { e in e.phoneBook.isOpen ? ["phoneBook": phoneBook(e.phoneBook)] : [:] }),
+        ("phonebook", { e in e.phoneBook.isOpen ? ["phoneBook": phoneBook(e)] : [:] }),
     ]
 
     /// All of it (at start).
@@ -181,24 +181,31 @@ enum Snapshot {
     }
 
     /// The Calls window's lists (only while it's open): contacts starred first, and recent calls
-    /// with a contact's name where the phone had none.
-    static func phoneBook(_ book: PhoneBook) -> [String: Any] {
+    /// with a contact's name where the phone had none. Pictures by id (their bytes come from
+    /// nearside_contact_photo), with those already here as "4,9" (a string, so it compares equal).
+    static func phoneBook(_ engine: SyncEngine) -> [String: Any] {
+        let book = engine.phoneBook
         var o: [String: Any] = [
             "contactsLoaded": book.contactsLoaded, "recentsLoaded": book.recentsLoaded,
-            "needsNewerPhoneApp": book.needsNewerPhoneApp,
+            "needsNewerPhoneApp": book.needsNewerPhoneApp, "canCall": engine.canPlaceCalls,
+            "photosReady": book.photos.keys.sorted().map(String.init).joined(separator: ","),
             "contacts": book.search("").map { c -> [String: Any] in
-                ["name": c.name, "starred": c.starred, "numbers": c.numbers.map { ["number": $0.number, "label": $0.label] }]
+                var contact: [String: Any] = ["name": c.name, "starred": c.starred,
+                                              "numbers": c.numbers.map { ["number": $0.number, "label": $0.label] }]
+                if let photo = c.photo { contact["photo"] = photo }
+                return contact
             },
             "recents": book.recents.map { r -> [String: Any] in
                 var call: [String: Any] = ["number": r.number, "date": millis(r.date), "duration": r.duration, "kind": r.kind.rawValue,
                                            "count": r.count, "dialable": PhoneCalls.dialable(r.number) != nil]
-                if let name = r.name ?? book.name(for: r.number) { call["name"] = name }
+                let contact = r.contact.flatMap { book.contacts.indices.contains($0) ? book.contacts[$0] : nil }
+                if let name = r.name ?? contact?.name { call["name"] = name }
+                if let photo = contact?.photo { call["photo"] = photo }
                 return call
             },
         ]
         if let p = book.contactsProblem { o["contactsProblem"] = p }
         if let p = book.recentsProblem { o["recentsProblem"] = p }
-        if let p = book.callProblem { o["callProblem"] = p }
         return o
     }
 

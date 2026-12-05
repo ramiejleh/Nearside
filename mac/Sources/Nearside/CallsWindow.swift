@@ -46,19 +46,20 @@ struct CallsView: View {
     @State private var query = ""
     @State private var number = ""
 
-    enum CallsList: String, CaseIterable { case recents = "Recents", contacts = "Contacts" }
+    enum CallsList: Hashable { case recents, contacts }
 
     private var book: PhoneBook { engine.phoneBook }
+    /// Calling from here needs Wireless debugging; the simple setup shows the lists only.
+    private var canCall: Bool { engine.canPlaceCalls }
 
     var body: some View {
         HStack(spacing: 0) {
             VStack(spacing: 0) {
                 HStack(spacing: 8) {
-                    Picker("", selection: $list) {
-                        ForEach(CallsList.allCases, id: \.self) { Text($0.rawValue) }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
+                    SegmentedTabs(selection: $list, segments: [
+                        .init(value: .recents, title: "Recents", symbol: "clock"),
+                        .init(value: .contacts, title: "Contacts", symbol: "person.crop.circle"),
+                    ], compact: true)
                     .fixedSize()
                     if list == .contacts {
                         TextField("Search", text: $query)
@@ -76,18 +77,14 @@ struct CallsView: View {
             .frame(minWidth: 300)
             Divider()
             Keypad(engine: engine, number: $number, call: call)
-                .frame(width: 240)
+                .frame(width: 250)
         }
         .ignoresSafeArea(edges: .top)
         .background(Color(nsColor: .windowBackgroundColor))
-        .alert("Can't call", isPresented: Binding(get: { book.callProblem != nil }, set: { if !$0 { book.callProblem = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(book.callProblem ?? "")
-        }
     }
 
     private func call(_ number: String) {
+        guard canCall else { return }
         engine.calls.place(number)
     }
 
@@ -114,7 +111,9 @@ struct CallsView: View {
             ContentUnavailableView("No recent calls", systemImage: "phone", description: Text("Calls on your phone show up here."))
         } else {
             List(book.recents) { recent in
-                RecentRow(recent: recent, name: recent.name ?? book.name(for: recent.number)) { call(recent.number) }
+                let contact: PhoneBook.Contact? = recent.contact.flatMap { book.contacts.indices.contains($0) ? book.contacts[$0] : nil }
+                let place: (() -> Void)? = canCall && PhoneCalls.dialable(recent.number) != nil ? { call(recent.number) } : nil
+                RecentRow(recent: recent, name: recent.name ?? contact?.name, photo: book.photo(contact?.photo), call: place)
             }
             .listStyle(.inset)
         }
@@ -131,8 +130,9 @@ struct CallsView: View {
                 ContentUnavailableView(query.isEmpty ? "No contacts" : "No matches", systemImage: "person.crop.circle",
                                        description: Text(query.isEmpty ? "Contacts with a phone number show up here." : "No contact has that name or number."))
             } else {
+                let place: ((String) -> Void)? = canCall ? { call($0) } : nil
                 List(found) { contact in
-                    ContactRow(contact: contact, call: call)
+                    ContactRow(contact: contact, photo: book.photo(contact.photo), call: place)
                 }
                 .listStyle(.inset)
             }
@@ -143,33 +143,34 @@ struct CallsView: View {
 private struct RecentRow: View {
     let recent: PhoneBook.RecentCall
     let name: String?
-    let call: () -> Void
+    let photo: Data?
+    /// Nil when it can't be called from here (the simple setup, or no number).
+    let call: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: symbol)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(missed ? .red : .secondary)
-                .frame(width: 18)
+            Avatar(title: name ?? recent.title, isNumber: name == nil, photo: photo)
             VStack(alignment: .leading, spacing: 2) {
                 Text(name ?? recent.title)
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(missed ? .red : .primary)
                     .lineLimit(1)
-                Text(detail)
-                    .font(.system(size: 11.5))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                HStack(spacing: 4) {
+                    Image(systemName: symbol).font(.system(size: 10, weight: .medium))
+                    Text(detail).lineLimit(1)
+                }
+                .font(.system(size: 11.5))
+                .foregroundStyle(missed ? AnyShapeStyle(.red.opacity(0.8)) : AnyShapeStyle(.secondary))
             }
             Spacer(minLength: 6)
             Text(Self.when(recent.date))
                 .font(.system(size: 11.5))
                 .foregroundStyle(.secondary)
-            CallButton(enabled: PhoneCalls.dialable(recent.number) != nil, action: call)
+            if let call { CallButton(action: call) }
         }
-        .padding(.vertical, 3)
+        .padding(.vertical, 2)
         .contentShape(Rectangle())
-        .onTapGesture(count: 2) { if PhoneCalls.dialable(recent.number) != nil { call() } }
+        .onTapGesture(count: 2) { call?() }
     }
 
     private var missed: Bool { recent.kind == .missed || recent.kind == .rejected }
@@ -214,49 +215,60 @@ private struct RecentRow: View {
 
 private struct ContactRow: View {
     let contact: PhoneBook.Contact
-    let call: (String) -> Void
+    let photo: Data?
+    /// Nil in the simple setup: the list is to look things up.
+    let call: ((String) -> Void)?
 
     var body: some View {
         HStack(spacing: 10) {
-            Avatar(title: contact.name, isNumber: false)
+            Avatar(title: contact.name, isNumber: false, photo: photo)
             VStack(alignment: .leading, spacing: 2) {
                 Text(contact.name)
                     .font(.system(size: 13, weight: .medium))
                     .lineLimit(1)
-                Text(contact.numbers.count == 1 ? line(contact.numbers[0]) : "\(contact.numbers.count) numbers")
+                Text(numbersLine)
                     .font(.system(size: 11.5))
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .lineLimit(call == nil ? 3 : 1)
+                    .textSelection(.enabled)
             }
             Spacer(minLength: 6)
-            if contact.numbers.count == 1 {
-                CallButton(enabled: PhoneCalls.dialable(contact.numbers[0].number) != nil) { call(contact.numbers[0].number) }
-            } else {
-                Menu {
-                    ForEach(contact.numbers, id: \.self) { n in
-                        Button(line(n)) { call(n.number) }.disabled(PhoneCalls.dialable(n.number) == nil)
+            if let call {
+                let dialable = contact.numbers.filter { PhoneCalls.dialable($0.number) != nil }
+                if dialable.count == 1 {
+                    CallButton { call(dialable[0].number) }
+                } else if dialable.count > 1 {
+                    Menu {
+                        ForEach(dialable, id: \.self) { n in
+                            Button(line(n)) { call(n.number) }
+                        }
+                    } label: {
+                        Image(systemName: "phone.fill")
                     }
-                } label: {
-                    Image(systemName: "phone.fill")
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .help("Call \(contact.name)")
                 }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .help("Call \(contact.name)")
             }
         }
         .padding(.vertical, 2)
         .contentShape(Rectangle())
         .onTapGesture(count: 2) {
-            if let first = contact.numbers.first(where: { PhoneCalls.dialable($0.number) != nil }) { call(first.number) }
+            if let call, let first = contact.numbers.first(where: { PhoneCalls.dialable($0.number) != nil }) { call(first.number) }
         }
+    }
+
+    /// One number, or how many with calling; every number without (the list is for looking them up).
+    private var numbersLine: String {
+        if contact.numbers.count == 1 || call == nil { return contact.numbers.map(line).joined(separator: "\n") }
+        return "\(contact.numbers.count) numbers"
     }
 
     private func line(_ n: PhoneBook.Number) -> String { n.label.isEmpty ? n.number : "\(n.label), \(n.number)" }
 }
 
 private struct CallButton: View {
-    var enabled = true
     let action: () -> Void
 
     var body: some View {
@@ -267,14 +279,13 @@ private struct CallButton: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(.secondary)
-        .disabled(!enabled)
-        .opacity(enabled ? 1 : 0.4)
-        .help(enabled ? "Call" : "Not a number Nearside can call")
+        .help("Call")
     }
 }
 
 /// Typing or clicking a number, and the Call button. Only digits and a leading +: codes with * and
-/// # change the phone's settings, so they're never sent from here.
+/// # change the phone's settings, so they're never sent from here. In the simple setup it's shown
+/// dimmed, under a note on getting calling.
 private struct Keypad: View {
     let engine: SyncEngine
     @Binding var number: String
@@ -284,67 +295,84 @@ private struct Keypad: View {
     private let keys: [(String, String)] = [("1", ""), ("2", "ABC"), ("3", "DEF"), ("4", "GHI"), ("5", "JKL"), ("6", "MNO"),
                                             ("7", "PQRS"), ("8", "TUV"), ("9", "WXYZ"), ("+", ""), ("0", ""), ("⌫", "")]
 
+    private var allowed: Bool { engine.canPlaceCalls }
+
     var body: some View {
         VStack(spacing: 14) {
+            if !allowed { lockedNote }
             Spacer(minLength: 0)
-            VStack(spacing: 3) {
-                TextField("Number", text: $number)
-                    .textFieldStyle(.plain)
-                    .font(.system(size: 22, weight: .regular).monospacedDigit())
-                    .multilineTextAlignment(.center)
-                    .focused($focused)
-                    .onSubmit(placeCall)
-                    .onChange(of: number) { _, new in
-                        let kept = String(new.filter { $0.isNumber || " +-()".contains($0) }.prefix(24))
-                        if kept != new { number = kept }
+            VStack(spacing: 14) {
+                VStack(spacing: 3) {
+                    TextField("Number", text: $number)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 22, weight: .regular).monospacedDigit())
+                        .multilineTextAlignment(.center)
+                        .focused($focused)
+                        .onSubmit(placeCall)
+                        .onChange(of: number) { _, new in
+                            let kept = String(new.filter { $0.isNumber || " +-()".contains($0) }.prefix(24))
+                            if kept != new { number = kept }
+                        }
+                    Text(match ?? " ")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 16)
+                LazyVGrid(columns: Array(repeating: GridItem(.fixed(56), spacing: 14), count: 3), spacing: 12) {
+                    ForEach(keys, id: \.0) { key, letters in
+                        KeypadKey(key: key, letters: letters) { press(key) }
                     }
-                Text(match ?? " ")
-                    .font(.system(size: 11.5))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, 16)
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(56), spacing: 14), count: 3), spacing: 12) {
-                ForEach(keys, id: \.0) { key, letters in
-                    KeypadKey(key: key, letters: letters) { press(key) }
+                }
+                Button(action: placeCall) {
+                    Label("Call", systemImage: "phone.fill").frame(width: 160)
+                }
+                .buttonStyle(AccentButtonStyle())
+                .controlSize(.large)
+                .disabled(!canCall)
+                .keyboardShortcut(.defaultAction)
+                if allowed {
+                    Text("Calls you place here talk through this Mac. Move one to the phone from its card.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 18)
                 }
             }
-            Button(action: placeCall) {
-                Label("Call", systemImage: "phone.fill").frame(width: 160)
-            }
-            .buttonStyle(AccentButtonStyle())
-            .controlSize(.large)
-            .disabled(!canCall)
-            .keyboardShortcut(.defaultAction)
-            Text(soundNote)
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 18)
-            if !engine.isAvailable(.callAudio) {
-                Button("Get More Features…") { LockedPrompt.show("Call sound on this Mac") }
-                    .buttonStyle(.link)
-                    .font(.system(size: 11))
-            }
+            .disabled(!allowed)
+            .opacity(allowed ? 1 : 0.35)
             Spacer(minLength: 0)
         }
         .padding(.vertical, 16)
         .background(Color.primary.opacity(0.03))
-        .onAppear { focused = true }
+        .onAppear { focused = allowed }
     }
 
-    private var canCall: Bool { engine.state == .connected && PhoneCalls.dialable(number) != nil }
+    /// Always on top in the simple setup: calling needs Wireless debugging, and the way to it.
+    private var lockedNote: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Calling needs Wireless debugging", systemImage: "lock.fill")
+                .font(.system(size: 12.5, weight: .semibold))
+            Text("The simple setup shows your contacts and recent calls. To call from this Mac, with the sound here, get more features. Your phone stays paired.")
+                .font(.system(size: 11.5))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Get More Features…") { LockedPrompt.getMoreFeatures() }
+                .buttonStyle(AccentButtonStyle())
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .padding(.horizontal, 14)
+        .padding(.top, 34)
+    }
+
+    private var canCall: Bool { allowed && engine.state == .connected && PhoneCalls.dialable(number) != nil }
 
     private var match: String? {
         guard number.filter(\.isNumber).count >= 6 else { return nil }
         return engine.phoneBook.name(for: number)
-    }
-
-    private var soundNote: String {
-        engine.isAvailable(.callAudio)
-            ? "Calls you place here talk through this Mac. Move one to the phone from its card."
-            : "Calls you place here talk on your phone. Call sound on this Mac needs Wireless debugging."
     }
 
     private func press(_ key: String) {

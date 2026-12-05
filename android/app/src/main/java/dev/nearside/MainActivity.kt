@@ -191,10 +191,6 @@ class MainActivity : Activity() {
         PhoneUpdate.ready(this)?.let { _ ->
             row("Update ready", false, "", PhoneUpdate.HELP, action = "Install" to { PhoneUpdate.install(this) })
         }
-        // A computer on the simple setup places calls through the app, which needs asking here
-        // (Wireless debugging places them through the helper, without it).
-        if (DirectKeys.paired(this).isNotEmpty()) permissionRow("Calls from the simple setup", listOf(Manifest.permission.CALL_PHONE),
-            "Computers on the simple setup can call numbers.", "Allow phone calls so computers on the simple setup can call numbers.")
         row("Runs in the background", battery,
             "Android won't pause Nearside.", "Android may pause Nearside, and your ${Desktop.name(this@MainActivity)} loses touch with it.",
             action = "Allow" to {
@@ -274,9 +270,10 @@ class MainActivity : Activity() {
         // Photos need Android 13's photo permission (as with Wireless debugging; see PhotoFeed).
         if (Build.VERSION.SDK_INT >= 33) permissionRow("Photos", listOf(Manifest.permission.READ_MEDIA_IMAGES),
             "Your photos and screenshots show on your $computer.", "Allow photos to see them on your $computer.")
-        permissionRow("Calls", listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.CALL_PHONE,
+        // Calling from the computer needs Wireless debugging; the simple setup shows who and when.
+        permissionRow("Contacts and recent calls", listOf(Manifest.permission.READ_PHONE_STATE,
             Manifest.permission.READ_CALL_LOG, Manifest.permission.READ_CONTACTS),
-            "Call contacts and see recent calls on your $computer.", "Allow phone, call log and contacts to call from your $computer.")
+            "Your contacts and recent calls show on your $computer.", "Allow contacts and call log to see them on your $computer.")
         if (Build.VERSION.SDK_INT >= 33) permissionRow("Alerts on this phone", listOf(Manifest.permission.POST_NOTIFICATIONS),
             "Files from your $computer show here when they arrive.", "Allow notifications to hear when files arrive.")
         row("Runs in the background", battery,

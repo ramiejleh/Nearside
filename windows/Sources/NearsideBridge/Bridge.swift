@@ -234,6 +234,16 @@ public func nearside_sms_image(_ part: Int64, _ length: UnsafeMutablePointer<Int
     return copy
 }
 
+/// A contact's picture (JPEG) for the Calls window; free it with nearside_free. Null if not here.
+@_cdecl("nearside_contact_photo")
+public func nearside_contact_photo(_ id: Int64, _ length: UnsafeMutablePointer<Int32>) -> UnsafeMutableRawPointer? {
+    let data = MainActor.assumeIsolated { Bridge.engine?.phoneBook.photos[id] }
+    guard let data, let copy = malloc(data.count) else { length.pointee = 0; return nil }
+    data.copyBytes(to: copy.assumingMemoryBound(to: UInt8.self), count: data.count)
+    length.pointee = Int32(data.count)
+    return copy
+}
+
 /// The cover of what's playing on the phone (JPEG); free it with nearside_free. Null if none.
 @_cdecl("nearside_media_art")
 public func nearside_media_art(_ length: UnsafeMutablePointer<Int32>) -> UnsafeMutableRawPointer? {

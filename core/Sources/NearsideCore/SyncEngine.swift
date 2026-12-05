@@ -426,6 +426,10 @@ public final class SyncEngine {
         id.requires.isSubset(of: channel.capabilities)
     }
 
+    /// Calling a number from this computer: the helper places it (and its sound comes here), so
+    /// only with Wireless debugging. The simple setup shows contacts and recent calls only.
+    public var canPlaceCalls: Bool { hasShell }
+
     /// Whether this connection runs the shell helper (Wireless debugging): settings that act
     /// through it (Android's own clipboard-access messages, say) are locked without it.
     public var hasShell: Bool { channel.capabilities.contains(.shell) }
@@ -679,7 +683,13 @@ public final class SyncEngine {
             guard let self, state == .connected, adbSerial != nil else { return nil }
             return await Task.detached { Adb.list(path) }.value
         }
-        calls.send = { [weak self] in self?.channel.send($0) }
+        calls.send = { [weak self] message in
+            guard let self else { return }
+            if message["t"] as? String == "call-place", !self.canPlaceCalls {
+                return MessageTrace.dropped(message, "placing calls needs Wireless debugging")
+            }
+            self.channel.send(message)
+        }
         media.send = { [weak self] in self?.channel.send($0) }
         calls.onAudioRoute = { [weak self] in self?.routeCallAudio(toMac: $0) }
         photos.onNewScreenshot = { [weak self] in self?.receiveScreenshot($0) }

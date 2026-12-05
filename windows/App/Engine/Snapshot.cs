@@ -184,24 +184,28 @@ public sealed record PhoneBookView
     public bool ContactsLoaded { get; init; }
     public bool RecentsLoaded { get; init; }
     public bool NeedsNewerPhoneApp { get; init; }
+    /// Calling from this PC (Wireless debugging); the simple setup shows the lists only.
+    public bool CanCall { get; init; }
+    /// The contacts' pictures already here, as "4,9" (their bytes: Native.ContactPhoto).
+    public string PhotosReady { get; init; } = "";
     public List<Contact> Contacts { get; init; } = [];
     public List<RecentCall> Recents { get; init; } = [];
     public string? ContactsProblem { get; init; }
     public string? RecentsProblem { get; init; }
-    public string? CallProblem { get; init; }
 }
 
 public sealed record Contact
 {
     public string Name { get; init; } = "";
     public bool Starred { get; init; }
+    public long? Photo { get; init; }
     public List<ContactNumber> Numbers { get; init; } = [];
 }
 
 public sealed record ContactNumber(string Number, string Label);
 
 /// Kind: incoming, outgoing, missed, rejected, blocked or voicemail. Count: calls in a row shown as one.
-public sealed record RecentCall(string Number, string? Name, long Date, int Duration, string Kind, int Count, bool Dialable)
+public sealed record RecentCall(string Number, string? Name, long Date, int Duration, string Kind, int Count, bool Dialable, long? Photo = null)
 {
     public DateTimeOffset When => DateTimeOffset.FromUnixTimeMilliseconds(Date);
     public string Title => Name ?? (Number.Length == 0 ? "Unknown caller" : Number);

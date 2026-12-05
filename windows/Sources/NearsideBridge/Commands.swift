@@ -117,7 +117,6 @@ enum Commands {
         // The Messages window.
         case "messagesOpen": engine.messages.isOpen = c["open"] as? Bool ?? false
         case "phoneBookOpen": engine.phoneBook.isOpen = c["open"] as? Bool ?? false
-        case "phoneBookDismissProblem": engine.phoneBook.callProblem = nil
         case "messagesActive": engine.messages.isActive = c["active"] as? Bool ?? false
         case "messagesSelect": engine.messages.selected = (c["thread"] as? NSNumber)?.int64Value
         case "messagesRefresh": engine.messages.refresh()
