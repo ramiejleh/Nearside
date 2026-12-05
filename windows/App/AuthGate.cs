@@ -5,7 +5,7 @@ namespace Nearside;
 /// Windows Hello before the phone's things show here: its apps, texts, calls and contacts, photos
 /// and files. They all work while the phone is locked, so this PC has to be the lock: by default
 /// once after each wake or unlock of the PC, and one unlock covers them all. Where Hello can't ask
-/// (not set up), it allows, as the Mac does without Touch ID.
+/// (not set up), it asks for the Windows password (WindowsPassword), as the Mac does without Touch ID.
 internal static class AuthGate
 {
     public enum Mode { Never, AfterWake, EveryOpen }
@@ -13,8 +13,6 @@ internal static class AuthGate
     private const string Key = "PhoneAppsAuthentication";
     private static bool unlocked;
     private static (string Reason, Task<bool> Task)? asking;
-    /// Hello verified someone in this run: from then on, it being unavailable never lets anyone in.
-    private static bool helloWorked;
 
     /// Windows' lock notifications couldn't be had: without them "after a wake or unlock" can't
     /// be told, so it asks every time.
@@ -71,18 +69,17 @@ internal static class AuthGate
     private static async Task<bool> Ask(nint window, string reason)
     {
         var availability = await UserConsentVerifier.CheckAvailabilityAsync();
+        // The prompt belongs to a window: ours, else whatever is in front.
+        var owner = window != 0 ? window : Win32.GetForegroundWindow();
         if (availability != UserConsentVerifierAvailability.Available)
         {
-            // No Hello on this PC (as the Mac allows without Touch ID); anything else (busy,
-            // blocked by policy), or Hello vanishing after it worked, keeps phone apps hidden.
-            var allow = !helloWorked && availability is UserConsentVerifierAvailability.DeviceNotPresent
-                or UserConsentVerifierAvailability.NotConfiguredForUser;
-            Log.Info($"Windows Hello can't ask ({availability}); {(allow ? "allowing" : "refusing")}");
-            return allow;
+            // No Hello here (or it's off or busy): the Windows password instead, as the Mac asks
+            // for its password without Touch ID. Only an account with no password lets you in.
+            var outcome = await Task.Run(() => WindowsPassword.Ask(owner, reason));
+            Log.Info($"Windows Hello can't ask ({availability}); Windows password: {outcome}");
+            return outcome != WindowsPassword.Outcome.Cancelled;
         }
-        // The prompt belongs to a window: ours, else whatever is in front.
-        var result = await UserConsentVerifierInterop.RequestVerificationForWindowAsync(window != 0 ? window : Win32.GetForegroundWindow(), reason);
-        if (result == UserConsentVerificationResult.Verified) helloWorked = true;
+        var result = await UserConsentVerifierInterop.RequestVerificationForWindowAsync(owner, reason);
         return result == UserConsentVerificationResult.Verified;
     }
 }

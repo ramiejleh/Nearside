@@ -129,9 +129,10 @@ Without Wireless debugging, the phone app itself is what the computer connects t
   the authenticated control link, and every stream starts with an HMAC proof in both
   directions. The display socket only accepts the shell uid, and no tickets are issued if
   another process holds the socket name.
-- Phone apps work while the phone is locked, so the computer asks for **Touch ID or your
-  password** (Windows Hello on a PC; by default after the computer wakes or unlocks;
-  configurable) and covers open windows when the computer sleeps or locks.
+- Phone apps, and the Messages, Calls, Photos and Files windows, work while the phone is locked,
+  so the computer asks for **Touch ID or your password** (Windows Hello or the Windows password on
+  a PC; by default after the computer wakes or unlocks; configurable) and covers open windows when
+  the computer sleeps or locks.
 - The phone always shows a notification while apps are open on a computer, with a **Stop** button.
 - Apps that block screen capture (FLAG_SECURE) stay black; the window says so.
 - Files dropped into a window are shared with that one app through a non-exported provider with
@@ -212,8 +213,11 @@ The phone side and the link are the same as with a Mac. What's specific to the P
 
 - **Secrets and history** live in your Windows profile's application data, which only your
   account (and administrators) can read.
-- **Windows Hello** (or your PIN) before phone apps show, as Touch ID on the Mac; windows are
-  covered while the PC is locked.
+- **Windows Hello** (or your PIN) before phone apps, texts, calls, photos and files show, as Touch
+  ID on the Mac; windows are covered while the PC is locked. Without Hello set up, Windows' own
+  sign-in dialog asks for the account's password, as the Mac asks for its password without Touch
+  ID; it's checked against this account only. Only an account with no password at all lets you
+  in.
 - **Received files** get the Mark of the Web, so Windows treats them as downloaded (SmartScreen,
   Office's Protected View), and are always announced with a notification.
 - **The camera** (`NearsideCamera.dll`) is installed only in `C:\Program Files\Nearside`, which
