@@ -210,12 +210,20 @@ public sealed partial class PanelWindow : Window
         ButtonRow.ColumnDefinitions[5].Width = alone ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
         SettingsButton.MinWidth = alone ? 0 : 36;
         ToolTipService.SetToolTip(SettingsButton, "Settings");
-        var row = new FrameworkElement[] { PhoneButton, MessagesButton, CallsButton, FilesButton, SendFilesButton }
+        // The labelled buttons shown take the first columns, each as wide as its label needs
+        // (star widths in proportion), so a long one ("Messages") is never shrunk.
+        var row = new Button[] { PhoneButton, MessagesButton, CallsButton, FilesButton }
             .Where(b => b.Visibility == Visibility.Visible).ToList();
-        for (var i = 0; i < row.Count; i++)
+        for (var i = 0; i < 4; i++)
         {
-            Grid.SetColumn(row[i], i);
-            Grid.SetColumnSpan(row[i], i == row.Count - 1 ? 5 - i : 1);
+            if (i < row.Count)
+            {
+                Grid.SetColumn(row[i], i);
+                row[i].Margin = new Thickness(0, 0, 6, 0); // gaps by margin: an empty column adds none
+                row[i].Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+                ButtonRow.ColumnDefinitions[i].Width = new GridLength(Math.Max(1, row[i].DesiredSize.Width), GridUnitType.Star);
+            }
+            else ButtonRow.ColumnDefinitions[i].Width = new GridLength(0);
         }
         Grid.SetColumn(SettingsButton, alone ? 0 : 5);
         Grid.SetColumnSpan(SettingsButton, alone ? 6 : 1);

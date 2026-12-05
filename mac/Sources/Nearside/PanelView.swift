@@ -135,8 +135,10 @@ struct PanelView: View {
                              help: "Your \(engine.phoneName)'s Download and Documents folders") {
                     if engine.isAvailable(.files) { openFiles() } else { locked = "Browsing the phone's files" }
                 }
-                HeaderButton(title: "Send", symbol: "paperplane", enabled: connected && !showingSettings,
+                // Only the icon, as Settings, so the labelled ones fit.
+                HeaderButton(title: "", symbol: "paperplane", enabled: connected && !showingSettings,
                              help: "Send files to your \(engine.phoneName) (or drop them here)", action: chooseFiles)
+                    .frame(maxWidth: 34)
                 }
                 // Only the icon while connected, so the phone's buttons fit beside it.
                 HeaderButton(title: connected ? "" : "Settings", symbol: showingSettings ? "xmark" : "gearshape", selected: showingSettings,
@@ -210,7 +212,7 @@ private struct HeaderButton: View {
         Button(action: action) {
             HStack(spacing: 4) {
                 Image(systemName: locked ? "lock.fill" : symbol).font(.system(size: locked ? 9.5 : 11, weight: .medium))
-                if !title.isEmpty { Text(title).font(.system(size: 11.5, weight: .medium)).lineLimit(1) }
+                if !title.isEmpty { Text(title).font(.system(size: 11.5, weight: .medium)).lineLimit(1).fixedSize() }
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 5)

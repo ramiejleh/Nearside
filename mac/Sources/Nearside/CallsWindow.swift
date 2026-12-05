@@ -79,6 +79,7 @@ struct CallsView: View {
                 .frame(width: 240)
         }
         .ignoresSafeArea(edges: .top)
+        .background(Color(nsColor: .windowBackgroundColor))
         .alert("Can't call", isPresented: Binding(get: { book.callProblem != nil }, set: { if !$0 { book.callProblem = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {

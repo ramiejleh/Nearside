@@ -221,16 +221,16 @@ public partial class App : Application
         messages.ShowCentered();
     }
 
-    private CallsWindow? calls;
+    private CallsWindow? callsWindow;
 
     private void OpenCalls()
     {
-        if (calls == null)
+        if (callsWindow == null)
         {
-            calls = new CallsWindow();
-            calls.Closed += (_, _) => calls = null;
+            callsWindow = new CallsWindow();
+            callsWindow.Closed += (_, _) => callsWindow = null;
         }
-        calls.ShowCentered();
+        callsWindow.ShowCentered();
     }
 
     private PhotosWindow? photos;
