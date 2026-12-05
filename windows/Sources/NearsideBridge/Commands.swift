@@ -116,6 +116,18 @@ enum Commands {
         case "callPlace":if let number = c["number"] as? String { engine.calls.place(number) }
         // The Messages window.
         case "messagesOpen": engine.messages.isOpen = c["open"] as? Bool ?? false
+        case "appendPhoneLogs":
+            // A bug report: the phone's logs after the PC's, then "logsSaved" with the file.
+            guard let path = c["path"] as? String else { break }
+            Task { @MainActor in
+                let text = "\n\n" + (await engine.phoneLogs())
+                if let handle = FileHandle(forWritingAtPath: path) {
+                    handle.seekToEndOfFile()
+                    handle.write(Data(text.utf8))
+                    try? handle.close()
+                }
+                Bridge.emit("logsSaved", ["path": path])
+            }
         case "phoneBookOpen": engine.phoneBook.isOpen = c["open"] as? Bool ?? false
         case "messagesActive": engine.messages.isActive = c["active"] as? Bool ?? false
         case "messagesSelect": engine.messages.selected = (c["thread"] as? NSNumber)?.int64Value

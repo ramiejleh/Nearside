@@ -29,7 +29,8 @@ object AppFeatures {
     /** The link itself: what kind of computer it is, and a health check of the whole path. */
     object Link : PhoneFeature {
         override val id = "link"
-        override val types = setOf("desktop", "ping", "direct-start", "direct-stop")
+        override val types = setOf("desktop", "ping", "direct-start", "direct-stop", "logs-get")
+        private val logs = background("logs")
         override fun handle(context: Context, msg: JSONObject) {
             when (msg.optString("t")) {
                 "desktop" -> Desktop.set(context, msg.optString("kind"))
@@ -38,6 +39,13 @@ object AppFeatures {
                 // Wireless debugging (over the direct link): the pairings stay either way.
                 "direct-start" -> if (DirectKeys.paired(context).isNotEmpty()) DirectServer.start(context)
                 "direct-stop" -> if (DirectServer.sessions.none { it.id != msg.optString("from") }) DirectServer.stop(context)
+                // A computer saving logs for a bug report: this app's, without message content.
+                "logs-get" -> logs.execute {
+                    val version = runCatching {
+                        context.packageManager.getPackageInfo(context.packageName, 0).let { "${it.versionName} (${it.longVersionCode})" }
+                    }.getOrNull()
+                    HelperConnection.reply(msg, JSONObject().put("t", "logs").put("text", "Nearside $version\n" + dev.nearside.Trace.dump()))
+                }
             }
         }
     }

@@ -320,9 +320,15 @@ public sealed class SettingsWindow : Window
         page.Children.Add(Row($"Nearside {(Updates.Build.Length > 0 ? Updates.Version : "(development build)")}",
             Updates.Available ? "Checked once a day; you choose when to install." : "Development builds don't update themselves.", checkUpdates));
         var saveLogs = new Button { Content = "Save Logs" };
-        saveLogs.Click += async (_, _) => await SaveLogsAsync();
+        saveLogs.Click += async (_, _) =>
+        {
+            saveLogs.IsEnabled = false;
+            saveLogs.Content = "Saving…";
+            try { await SaveLogsAsync(); }
+            finally { saveLogs.Content = "Save Logs"; saveLogs.IsEnabled = true; }
+        };
         page.Children.Add(Row("Logs for a bug report",
-            "What Nearside did recently, without names, numbers or message content. Attach the file to your GitHub issue.", saveLogs));
+            "What Nearside did recently on this PC and the phone: connection steps, app and device names. Never your messages, notifications or clipboard. Attach the file to your GitHub issue.", saveLogs));
         settingsPage = new ScrollViewer { Content = page };
         Content = settingsPage;
         if (EngineHost.IsDemo && Environment.GetCommandLineArgs().Contains("--apps")) notificationApps.Open(); // its screenshot
@@ -409,8 +415,21 @@ public sealed class SettingsWindow : Window
             try { header = System.Runtime.InteropServices.Marshal.PtrToStringUTF8((nint)p) ?? ""; }
             finally { Native.Free(p); }
         }
-        var text = header + Environment.NewLine + Environment.NewLine + await Task.Run(Log.ReadAll);
+        var text = header + Environment.NewLine + Environment.NewLine + "== This PC ==" + Environment.NewLine + await Task.Run(Log.ReadAll);
         await Windows.Storage.FileIO.WriteTextAsync(file, text);
+        // The phone's logs come after (up to 10 seconds): the bridge appends them, then says so.
+        var done = new TaskCompletionSource();
+        void OnEvent(string name, System.Text.Json.JsonElement e)
+        {
+            if (name == "logsSaved" && e.TryGetProperty("path", out var p) && p.GetString() == file.Path) done.TrySetResult();
+        }
+        EngineHost.Event += OnEvent;
+        try
+        {
+            EngineHost.Command("appendPhoneLogs", new { path = file.Path });
+            await Task.WhenAny(done.Task, Task.Delay(20_000));
+        }
+        finally { EngineHost.Event -= OnEvent; }
         Log.Info("logs saved for a bug report");
         System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{file.Path}\"");
     }

@@ -37,6 +37,27 @@ object Trace {
     fun dropped(msg: JSONObject, why: String) = line("dropped ${summary(msg)}: $why")
     fun note(text: String) = line(text)
 
+    /**
+     * For a bug report a computer asks for: the trace file (its newest 300 KB) and this app's
+     * own recent lines in Android's log (apps may read their own). No message content is in
+     * either. Blocks; call off the main thread.
+     */
+    fun dump(): String {
+        val folder = dir
+        val trace = if (folder == null) "(not started)" else runCatching {
+            writer.submit<String> {
+                val text = listOf("trace.1.log", "trace.log").map { File(folder, it) }.filter { it.exists() }.joinToString("") { it.readText() }
+                text.takeLast(300_000)
+            }.get()
+        }.getOrElse { "(couldn't read it: ${it.javaClass.simpleName})" }
+        val own = runCatching {
+            val p = ProcessBuilder("logcat", "-d", "-t", "1500", "--pid=${android.os.Process.myPid()}").redirectErrorStream(true).start()
+            p.inputStream.bufferedReader().use { it.readText() }.also { p.waitFor() }
+        }.getOrElse { "(couldn't read it: ${it.javaClass.simpleName})" }
+        val phone = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})"
+        return "$phone\n-- Message trace --\n$trace\n-- Android's log for the app --\n$own"
+    }
+
     private fun summary(msg: JSONObject): String {
         val parts = mutableListOf(msg.optString("t").ifEmpty { "?" })
         // Not "to" or "from" values beyond a computer id: in some messages those are numbers.

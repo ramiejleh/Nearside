@@ -114,6 +114,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         snapshotLauncherForTesting(engine)
         snapshotSetupForTesting(engine)
         snapshotViewForTesting(engine)
+        if let path = ProcessInfo.processInfo.environment["NEARSIDE_TEST_LOGS"] {
+            // Test hook: the bug-report logs into this file once the phone is connected.
+            Task { @MainActor in
+                while engine.state != .connected { try? await Task.sleep(for: .milliseconds(300)) }
+                try? await Task.sleep(for: .seconds(3))
+                LogExport.save(engine: engine, to: URL(fileURLWithPath: path))
+            }
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) { DevHandoff.handBack() }

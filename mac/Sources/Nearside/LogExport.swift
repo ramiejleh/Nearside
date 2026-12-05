@@ -2,9 +2,10 @@ import AppKit
 import NearsideCore
 import OSLog
 
-/// "Save Logs…" in Settings: what Nearside logged since it started, into a text file to attach to
-/// a bug report. The log holds connection steps and message types and sizes, never names,
-/// numbers or what's in a message (see Log.swift and MessageTrace.swift).
+/// "Save Logs…" in Settings: what Nearside logged since it started, and the phone's logs when
+/// it's connected, into a text file to attach to a bug report. Connection steps, message types
+/// and sizes, app and device names; never what's in a message, notification or the clipboard
+/// (see Log.swift, MessageTrace.swift and Trace.kt).
 @MainActor
 enum LogExport {
     static func save(engine: SyncEngine) {
@@ -12,24 +13,34 @@ enum LogExport {
         let stamp = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
         panel.nameFieldStringValue = "Nearside logs \(stamp).txt"
         panel.allowedContentTypes = [.plainText]
-        panel.message = "Nearside's log since it started, without names, numbers or message content"
+        panel.message = "Nearside's logs from this Mac and the phone, without your messages, notifications or clipboard"
         NSApp.activate()
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        save(engine: engine, to: url)
+    }
+
+    /// Writes the report to `url` (also the test hook NEARSIDE_TEST_LOGS, once connected).
+    static func save(engine: SyncEngine, to url: URL) {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
         let header = engine.diagnosticsSummary(app: "\(Flavor.appName) \(version) (\(build)) for Mac")
-        Task.detached {
-            let text = header + "\n\n" + lines()
-            do {
-                try text.write(to: url, atomically: true, encoding: .utf8)
-                await MainActor.run { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-            } catch {
-                await MainActor.run {
-                    let alert = NSAlert()
-                    alert.messageText = "Couldn't save the logs"
-                    alert.informativeText = error.localizedDescription
-                    alert.runModal()
-                }
+        Task { @MainActor in
+            let phone = await engine.phoneLogs() // up to 10 seconds
+            await write(header + "\n\n== This Mac ==\n", phone, to: url)
+        }
+    }
+
+    private nonisolated static func write(_ header: String, _ phone: String, to url: URL) async {
+        do {
+            let text = header + lines() + "\n\n" + phone
+            try text.write(to: url, atomically: true, encoding: .utf8)
+            await MainActor.run { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+        } catch {
+            await MainActor.run {
+                let alert = NSAlert()
+                alert.messageText = "Couldn't save the logs"
+                alert.informativeText = error.localizedDescription
+                alert.runModal()
             }
         }
     }

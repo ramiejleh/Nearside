@@ -441,6 +441,34 @@ public final class SyncEngine {
         return lines.joined(separator: "\n")
     }
 
+    /// Waiting for the phone app's log ("logs-get"), for a bug report.
+    @ObservationIgnored private var phoneLogWaiter: (id: UUID, continuation: CheckedContinuation<String?, Never>)?
+
+    /// The phone's side of a bug report: the Nearside app's log (asked over the link, so either
+    /// setup), and with Wireless debugging the helper's. Message types and sizes, connection
+    /// steps, app and device names; never what's in a message, notification or the clipboard.
+    public func phoneLogs() async -> String {
+        guard state == .connected else { return "The phone wasn't connected, so its logs aren't included." }
+        var parts: [String] = []
+        phoneLogWaiter?.continuation.resume(returning: nil)
+        let id = UUID()
+        let app: String? = await withCheckedContinuation { continuation in
+            phoneLogWaiter = (id, continuation)
+            channel.send(["t": "logs-get"])
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(10))
+                if let waiting = self?.phoneLogWaiter, waiting.id == id { self?.phoneLogWaiter = nil; waiting.continuation.resume(returning: nil) }
+            }
+        }
+        parts.append("== The Nearside app on the phone ==\n" + (app ?? "(no answer: the phone app may be older than this computer's Nearside)"))
+        if let serial = adbSerial {
+            let file = "/data/local/tmp/\(Flavor.helperName).log"
+            let helper = await Task.detached { Adb.shell(serial, "tail -c 400000 \(file)", timeout: 15) }.value
+            parts.append("== The helper (Wireless debugging) ==\n" + (helper.ok && !helper.out.isEmpty ? helper.out : "(couldn't read it)"))
+        }
+        return parts.joined(separator: "\n\n")
+    }
+
     /// Calling a number from this computer: the helper places it (and its sound comes here), so
     /// only with Wireless debugging. The simple setup shows contacts and recent calls only.
     public var canPlaceCalls: Bool { hasShell }
@@ -989,6 +1017,10 @@ public final class SyncEngine {
     private func handle(_ message: [String: Any]) {
         if registry.dispatch(message) { return }
         switch message["t"] as? String {
+        case "logs":
+            let waiting = phoneLogWaiter
+            phoneLogWaiter = nil
+            waiting?.continuation.resume(returning: message["text"] as? String)
         case "hello":
             registry.phoneSaidHello(message)
             if connectionMode == .direct {

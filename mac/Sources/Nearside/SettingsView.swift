@@ -329,7 +329,7 @@ struct SettingsView: View {
                         Button("Save Logs…") { LogExport.save(engine: engine) }.buttonStyle(SecondaryButtonStyle())
                     } label: {
                         Text("Logs for a bug report")
-                        Text("What Nearside did since it started, without names, numbers or message content. Attach the file to your GitHub issue.")
+                        Text("What Nearside did since it started on this Mac and the phone: connection steps, app and device names. Never your messages, notifications or clipboard. Attach the file to your GitHub issue.")
                     }
                 }
 
