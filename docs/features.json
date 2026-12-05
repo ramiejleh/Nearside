@@ -1,5 +1,5 @@
 {
-  "about": "Nearside's features, the one list the README and the website show. Run scripts/features.py after changing it. setup: 'both' works in the simple setup too, 'full' needs Wireless debugging, 'partial' works in part without it (simpleNote says how). engine: the core FeatureID cases it covers (core tests check every case is listed, and that 'both' needs nothing more than the phone app).",
+  "about": "Nearside's features, the one list the README and the website show. Run scripts/features.py after changing it. setup: 'both' works without Wireless debugging too, 'full' needs Wireless debugging, 'partial' works in part without it (simpleNote says how). engine: the core FeatureID cases it covers (core tests check every case is listed, and that 'both' needs nothing more than the phone app).",
   "categories": [
     { "id": "apps", "name": "Phone apps" },
     { "id": "talk", "name": "Notifications, texts and calls" },

@@ -254,7 +254,7 @@ class MainActivity : Activity() {
         shownComputers = computers
         computerList.removeAllViews()
         computers.forEachIndexed { i, computer ->
-            val setup = if (computer.full) "Full setup, with Wireless debugging" else "Simple setup, over Wi-Fi"
+            val setup = if (computer.full) "With Wireless debugging" else "Without Wireless debugging"
             val line = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -306,7 +306,7 @@ class MainActivity : Activity() {
                 startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
             }, last = true)
         val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
-        footer.text = "Simple setup, without Wireless debugging. Get More Features on your $computer adds the rest.\nVersion $version"
+        footer.text = "Without Wireless debugging. Get More Features on your $computer adds the rest.\nVersion $version"
     }
 
     private fun permissionRow(title: String, permissions: List<String>, okText: String, todoText: String) {

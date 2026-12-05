@@ -5,22 +5,22 @@ Short answers. Everything Nearside does is in [features.md](features.md); settin
 
 ## Does my phone need root?
 
-No. The full setup uses Android's Wireless debugging (or a USB cable), like scrcpy and Shizuku.
-The simple setup needs only the Nearside app. Either way you pair once with a QR code, and after a
+No. Nearside uses Android's Wireless debugging (or a USB cable), like scrcpy and Shizuku, or
+without it, only its own phone app. Either way you pair once with a QR code, and after a
 reboot or a Wi-Fi change the two reconnect by themselves.
 
 ## Do I have to turn on developer options?
 
-Not for the simple setup. It covers notifications, texts, incoming calls, contacts, now playing,
+No. Without it, Nearside covers notifications, texts, incoming calls, contacts, now playing,
 photos, files and links, and the clipboard to the phone. Phone apps in windows, calls through the
-computer, the phone's folders, the webcam and USB need the full setup, because Android lets only
+computer, the phone's folders, the webcam and USB need Wireless debugging, because Android lets only
 Wireless debugging (or a cable) do those things. You can move up later without pairing again;
 see [Getting started](getting-started.md#two-ways-to-set-up).
 
-## Which setup should I choose?
+## With or without Wireless debugging?
 
-The full setup, if you're comfortable turning on developer options: it has every feature, and the
-computer keeps the phone app up to date. Choose the simple setup if you'd rather not, or if your
+With it, if you're comfortable turning on developer options: it has every feature, and the
+computer keeps the phone app up to date. Go without it if you'd rather not, or if your
 work or school manages the phone and blocks developer options.
 
 ## Is Wireless debugging safe?
@@ -50,7 +50,7 @@ both computers.
 ## Does it work on Samsung, OnePlus or Xiaomi?
 
 It should on Android 11 or later, but so far it's only tested on a Pixel. Xiaomi, Redmi and POCO
-phones need two more switches for the full setup; see
+phones need two more switches for Wireless debugging; see
 [their guide](https://ramiejleh.github.io/Nearside/guides/#xiaomi).
 [Send a device report](https://github.com/ramiejleh/Nearside/issues/new?template=device_report.yml),
 working or not; each one adds a row to the [device list](devices.md). Calls through the computer
@@ -63,15 +63,15 @@ at the same time.
 
 ## Why isn't the phone app on Google Play?
 
-It needs SMS and notification access that Google restricts. In the full setup your computer
-installs and updates it. In the simple setup you install it from the pairing page, and the
+It needs SMS and notification access that Google restricts. With Wireless debugging your computer
+installs and updates it. Without it, you install it from the pairing page, and the
 computer offers its updates.
 
 ## Android won't let me install the phone app
 
 Play Protect blocks apps from outside an app store that read notifications and texts. Pause it for
 the install; [this guide](https://ramiejleh.github.io/Nearside/guides/#install-blocked) shows how.
-The full setup isn't affected, because the computer installs the app.
+With Wireless debugging this doesn't happen, because the computer installs the app.
 
 ## Why does Windows warn about the installer?
 
@@ -89,7 +89,7 @@ The panel says why and what to try. Most often the phone is on another Wi-Fi, or
 debugging went off when it changed networks: turn it back on, or plug the phone in. Guest and
 office networks often keep devices from reaching each other; a USB cable works there. If the
 phone was reset or removed this computer from its paired devices, choose **Set up again** in the
-panel. In the simple setup, open the Nearside app on the phone once. More in
+panel. Without Wireless debugging, open the Nearside app on the phone once. More in
 [this guide](https://ramiejleh.github.io/Nearside/guides/#not-found).
 
 ## What about battery?

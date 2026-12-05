@@ -52,7 +52,7 @@ struct SettingsView: View {
             LabeledContent {
                 Button("Get More Features…", action: getMoreFeatures).buttonStyle(SecondaryButtonStyle())
             } label: {
-                Text("Simple setup")
+                Text("Without Wireless debugging")
                 Text(LockedFeatures.explanation)
             }
         } else if confirmSimple {
@@ -68,10 +68,10 @@ struct SettingsView: View {
             }
         } else {
             LabeledContent {
-                Button("Use Simple Setup…") { confirmSimple = true }.buttonStyle(SecondaryButtonStyle())
+                Button("Use Without Wireless Debugging…") { confirmSimple = true }.buttonStyle(SecondaryButtonStyle())
             } label: {
-                Text("Full setup, with Wireless debugging")
-                Text("The simple setup works without developer options, but leaves out phone apps in windows, call sound on this Mac, the phone's files and the webcam.")
+                Text("With Wireless debugging")
+                Text("Without it, Nearside needs no developer options, but leaves out phone apps in windows, call sound on this Mac, the phone's files and the webcam.")
             }
         }
     }

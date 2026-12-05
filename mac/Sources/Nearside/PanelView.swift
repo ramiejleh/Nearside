@@ -156,7 +156,7 @@ struct LockedRow: View {
             Button("Get More Features…", action: action).buttonStyle(SecondaryButtonStyle())
         } label: {
             Label("Needs Wireless debugging", systemImage: "lock.fill")
-            Text("Not in the simple setup. The full setup adds it in about two minutes; your phone stays paired.")
+            Text("Needs Wireless debugging. Turning it on takes about two minutes; your phone stays paired.")
         }
     }
 }
@@ -181,7 +181,7 @@ enum LockedPrompt {
 
 /// What the simple setup leaves out, said the same way wherever it's offered.
 enum LockedFeatures {
-    static let explanation = "The simple setup connects to the Nearside app only. With Wireless debugging, Nearside also opens phone apps in windows here, plays calls through this Mac, shows the phone's files and uses its camera as a webcam. Setup takes about two minutes, and your phone stays paired."
+    static let explanation = "Without Wireless debugging, Nearside connects to its phone app only. With it, Nearside also opens phone apps in windows here, plays calls through this Mac, shows the phone's files and uses its camera as a webcam. Turning it on takes about two minutes, and your phone stays paired."
 }
 
 /// A button in the panel's second header row.

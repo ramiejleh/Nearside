@@ -43,7 +43,7 @@ phone.
   on your phone over their cable. The signature can't be reused on Wi-Fi (TLS 1.3 signs
   differently), and nothing of yours is sent to their device.
 
-## The simple setup: the phone app's own listener
+## Without Wireless debugging: the phone app's own listener
 
 Without Wireless debugging, the phone app itself is what the computer connects to
 (`direct/DirectServer.kt`, the computer's side in `DirectChannel.swift`).

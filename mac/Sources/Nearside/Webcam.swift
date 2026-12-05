@@ -145,7 +145,7 @@ final class Webcam: NSObject {
         if used, session == nil, !stoppedOnPhone, Date() >= retryAfter {
             if !engine.isAvailable(.webcam) {
                 // The simple setup: say why there's no picture, rather than trying every few seconds.
-                status = "Needs Wireless debugging: the simple setup can't use the phone's camera."
+                status = "Using the phone's camera needs Wireless debugging."
                 retryAfter = Date().addingTimeInterval(30)
             } else if engine.state == .connected { startFeeding() } else { log.notice("waiting for the phone to connect") ; retryAfter = Date().addingTimeInterval(5) }
         }

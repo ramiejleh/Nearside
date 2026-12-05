@@ -26,11 +26,11 @@ body:
   - type: dropdown
     id: setup
     attributes:
-      label: Setup
+      label: Wireless debugging
       description: Settings → Phone says which one.
       options:
-        - Full setup (Wireless debugging)
-        - Simple setup (the Nearside app only)
+        - With Wireless debugging
+        - Without Wireless debugging
         - Not set up yet
     validations:
       required: true

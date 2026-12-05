@@ -41,11 +41,11 @@ body:
   - type: dropdown
     id: setup
     attributes:
-      label: Setup
-      description: Settings → Phone says which one. The simple setup leaves out phone apps, the webcam and USB; mark those Not tried.
+      label: Wireless debugging
+      description: Settings → Phone says which one. Without Wireless debugging, Nearside leaves out phone apps, the webcam and USB; mark those Not tried.
       options:
-        - Full setup (Wireless debugging)
-        - Simple setup (the Nearside app only)
+        - With Wireless debugging
+        - Without Wireless debugging
   - type: dropdown
     id: clipboard
     attributes:

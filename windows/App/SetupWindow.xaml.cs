@@ -130,7 +130,7 @@ public sealed partial class SetupWindow : Window
         (PageTitle.Text, PageSubtitle.Text) = page switch
         {
             Page.Welcome => ("Welcome to Nearside", "Your Android phone and this PC, working together. A one-time setup of about two minutes."),
-            Page.Path => ("How should Nearside connect?", "Both keep everything between your phone and this PC. The full setup can do more."),
+            Page.Path => ("How should Nearside connect?", "Both keep everything between your phone and this PC. With Wireless debugging, Nearside can do more."),
             Page.SimplePair => ("Pair with your phone", "Scan the code with your phone. It stays paired after reboots and Wi-Fi changes."),
             Page.Phone => ("Prepare your phone", "Nearside connects through Android's Wireless debugging, which lives in Developer options."),
             Page.Pair => ("Pair with your phone", "This links your phone and this PC, once. It stays paired after reboots and Wi-Fi changes."),
@@ -298,9 +298,9 @@ public sealed partial class SetupWindow : Window
     /// every feature, checked or crossed out, so what the simple one leaves out is plain.
     private void BuildPathPage()
     {
-        fullOption = PathOption("Full setup", "Recommended",
-            "Uses Wireless debugging, which only accepts computers you pair. A few more steps to set up.", false);
-        simpleOption = PathOption("Simple setup", null,
+        fullOption = PathOption("With Wireless debugging", "Recommended",
+            "Every feature. Wireless debugging only accepts computers you pair. A few more steps to set up.", false);
+        simpleOption = PathOption("Without Wireless debugging", null,
             "The Nearside app on its own, paired with a code. Quick to set up, with fewer features.", true);
         var row = new Grid { ColumnSpacing = 12 };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -311,7 +311,7 @@ public sealed partial class SetupWindow : Window
         PathPage.Children.Add(row);
         PathPage.Children.Add(new TextBlock
         {
-            Text = "Wireless debugging only accepts computers you pair, and everything stays encrypted on your Wi-Fi. You can switch setups later in Settings.",
+            Text = "Wireless debugging only accepts computers you pair, and everything stays encrypted on your Wi-Fi. You can switch later in Settings.",
             FontSize = 12, Foreground = Blocks.Secondary, TextWrapping = TextWrapping.Wrap,
         });
         MarkPath();

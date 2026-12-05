@@ -12,12 +12,12 @@ struct SetupPathChoice: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
-                option(simple: false, title: "Full setup", badge: "Recommended",
-                       text: "Uses Wireless debugging, which only accepts computers you pair. A few more steps to set up.")
-                option(simple: true, title: "Simple setup", badge: nil,
+                option(simple: false, title: "With Wireless debugging", badge: "Recommended",
+                       text: "Every feature. Wireless debugging only accepts computers you pair. A few more steps to set up.")
+                option(simple: true, title: "Without Wireless debugging", badge: nil,
                        text: "The Nearside app on its own, paired with a code. Quick to set up, with fewer features.")
             }
-            Text("Wireless debugging only accepts computers you pair, and everything stays encrypted on your Wi-Fi. You can switch setups later in Settings.")
+            Text("Wireless debugging only accepts computers you pair, and everything stays encrypted on your Wi-Fi. You can switch later in Settings.")
                 .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }

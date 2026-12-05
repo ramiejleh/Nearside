@@ -37,7 +37,7 @@ ICONS = {
     "cable": '<path d="M9 3v4M15 3v4"/><rect x="7" y="7" width="10" height="6" rx="1.5"/><path d="M12 13v3a4 4 0 0 1-4 4H6"/>',
 }
 
-FULL_NOTE = "Needs the full setup"
+FULL_NOTE = "Needs Wireless debugging"
 
 
 def load():
@@ -56,13 +56,13 @@ def readme_block(data):
     for feature in data["features"]:
         line = f"- **{feature['name']}.** {feature['line']}"
         if feature["setup"] == "full":
-            line += " *(Full setup)*"
+            line += " *(Needs Wireless debugging)*"
         elif feature["setup"] == "partial":
-            line += f" *(Simple setup: {feature['simpleNote'][0].lower()}{feature['simpleNote'][1:].rstrip('.')}.)*"
+            line += f" *(Without Wireless debugging: {feature['simpleNote'][0].lower()}{feature['simpleNote'][1:].rstrip('.')}.)*"
         lines.append(line)
     lines.append("")
-    lines.append("The full setup uses Android's Wireless debugging. The simple setup needs only the Nearside app, and")
-    lines.append("you can move up from it later without pairing again: see [Getting started](docs/getting-started.md#two-ways-to-set-up).")
+    lines.append("Nearside works with or without Android's Wireless debugging. Without it, Nearside needs only its")
+    lines.append("phone app, and you can turn it on later without pairing again: see [Getting started](docs/getting-started.md#two-ways-to-set-up).")
     return "\n".join(lines)
 
 

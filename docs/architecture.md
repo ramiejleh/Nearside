@@ -115,7 +115,7 @@ Two connections carry the same newline or framed JSON messages, behind one proto
 
 - **The helper link** (`HelperLink`, Wireless debugging): adb over TLS to the shell helper, which
   relays to the phone app. Capabilities `app` and `shell`.
-- **The direct link** (`DirectChannel`, the simple setup): TLS 1.3 straight to the phone app's
+- **The direct link** (`DirectChannel`, without Wireless debugging): TLS 1.3 straight to the phone app's
   own listener (`direct/DirectServer.kt`), framed as a 4-byte length, a kind byte (0: JSON, 1: a
   file piece on a stream) and the bytes. Capability `app` only.
 
@@ -126,7 +126,7 @@ thread.
 `id`s in `feature/Features.kt` on the phone):
 
 - `FeatureID` says what each one **requires** (`app`, or `app` and `shell`). Whatever a connection
-  can't do shows locked in the interface (`isAvailable`), with the way to the full setup.
+  can't do shows locked in the interface (`isAvailable`), with the way to turn on Wireless debugging.
 - On the computer, a `Feature` owns its message types, and hears when the phone app links and
   when the connection goes. `FeatureRegistry` routes each incoming message to its feature, but
   only if the connection supports it, the phone app has it and the user has it on. Otherwise the

@@ -151,7 +151,7 @@ struct SetupWizard: View {
         switch page {
         case .welcome: "Your Android phone and this Mac, working together. A one-time setup of about two minutes."
         case .permissions: "macOS asks before an app uses these. Allow each one; you can change them later in Settings."
-        case .path: "Both keep everything between your phone and this Mac. The full setup can do more."
+        case .path: "Both keep everything between your phone and this Mac. With Wireless debugging, Nearside can do more."
         case .phone: "Nearside connects through Android's Wireless debugging, which lives in Developer options."
         case .pair: "This links your phone and this Mac, once. It stays paired after reboots and Wi-Fi changes."
         case .simplePair: "Scan the code with your phone. It stays paired after reboots and Wi-Fi changes."

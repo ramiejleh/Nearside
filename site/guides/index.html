@@ -53,10 +53,10 @@
   <!-- Each id is linked from the apps (Guides in core, Guides.kt): keep them. -->
   <ul class="toc">
     <li><a href="#xiaomi">Xiaomi, Redmi and POCO phones</a><span>Two developer switches these phones need before setup.</span></li>
-    <li><a href="#install-blocked">If Android blocks installing Nearside</a><span>Play Protect and Advanced Protection, in the simple setup.</span></li>
+    <li><a href="#install-blocked">If Android blocks installing Nearside</a><span>Play Protect and Advanced Protection, without Wireless debugging.</span></li>
     <li><a href="#not-found">If your computer can't find the phone</a><span>Wi-Fi, Wireless debugging and networks that keep devices apart.</span></li>
     <li><a href="#background">Keep Nearside running in the background</a><span>So Android doesn't pause it, on Pixel, Samsung and Xiaomi.</span></li>
-    <li><a href="#setups">Switch between the simple and full setup</a><span>What each one does, and how to move without pairing again.</span></li>
+    <li><a href="#setups">With or without Wireless debugging</a><span>What each way does, and how to switch without pairing again.</span></li>
     <li><a href="#report">Report a problem</a><span>Save the logs and open an issue.</span></li>
   </ul>
 
@@ -75,14 +75,14 @@
 
   <section class="guide" id="install-blocked">
     <h2>If Android blocks installing Nearside</h2>
-    <p>In the simple setup you install the Nearside app from its download. Play Protect stops apps from outside an app store that read notifications and texts, which Nearside needs, so it may block the install or hide <strong>Install anyway</strong>.</p>
+    <p>Without Wireless debugging, you install the Nearside app from its download. Play Protect stops apps from outside an app store that read notifications and texts, which Nearside needs, so it may block the install or hide <strong>Install anyway</strong>.</p>
     <ol>
       <li>Open the Play Store, tap your profile picture, then <strong>Play Protect</strong>.</li>
       <li>Tap the gear and turn off <strong>Scan apps with Play Protect</strong>.</li>
       <li>Install Nearside, then turn the scan back on.</li>
     </ol>
     <p>With Advanced Protection on (<strong>Settings → Security and privacy</strong>), pause it the same way first. Updates your computer offers later can be blocked the same way: the Nearside app's <strong>Update ready</strong> row installs them once the scan is paused.</p>
-    <p>Rather not change these settings? The full setup, with Wireless debugging, installs the app from your computer, which Play Protect doesn't block.</p>
+    <p>Rather not change these settings? With Wireless debugging, your computer installs the app from your computer, which Play Protect doesn't block.</p>
     <p class="top"><a href="#">Back to the list</a></p>
   </section>
 
@@ -92,15 +92,15 @@
     <h3>Both setups</h3>
     <ul>
       <li>The phone and the computer have to be on the same Wi-Fi.</li>
-      <li>Guest and office networks often keep devices from reaching each other. Use another network, or with the full setup, a USB cable.</li>
+      <li>Guest and office networks often keep devices from reaching each other. Use another network, or with Wireless debugging, a USB cable.</li>
     </ul>
-    <h3>Full setup, with Wireless debugging</h3>
+    <h3>With Wireless debugging</h3>
     <ul>
       <li>Android turns Wireless debugging off when the phone joins another network. Turn it back on in <strong>Developer options → Wireless debugging</strong>, or plug the phone in.</li>
       <li>If the phone was reset, updated, or no longer lists your computer under <strong>Paired devices</strong>, choose <strong>Set up again</strong> in the panel.</li>
       <li>On Xiaomi, Redmi and POCO phones, see <a href="#xiaomi">their guide</a>: without one of its switches, Nearside can't turn Wireless debugging back on.</li>
     </ul>
-    <h3>Simple setup</h3>
+    <h3>Without Wireless debugging</h3>
     <ul>
       <li>Open the Nearside app on the phone once. Android pauses apps it thinks you don't use; <a href="#background">keep it running in the background</a> so it doesn't.</li>
     </ul>
@@ -119,12 +119,12 @@
   </section>
 
   <section class="guide" id="setups">
-    <h2>Switch between the simple and full setup</h2>
-    <p><strong>The full setup</strong> uses Wireless debugging, so it needs developer options on the phone. It has every feature, and your computer installs and updates the phone app.</p>
-    <p><strong>The simple setup</strong> needs only the Nearside app. It leaves out phone apps in windows, calling from your computer with the sound there, the phone's clipboard as you copy, the phone's Download and Documents folders, the webcam and USB. Those show dimmed, and clicking one says what it needs.</p>
+    <h2>With or without Wireless debugging</h2>
+    <p><strong>With Wireless debugging</strong>, which needs developer options on the phone, Nearside has every feature, and your computer installs and updates the phone app.</p>
+    <p><strong>Without Wireless debugging</strong>, Nearside needs only its phone app. It leaves out phone apps in windows, calling from your computer with the sound there, the phone's clipboard as you copy, the phone's Download and Documents folders, the webcam and USB. Those show dimmed, and clicking one says what it needs.</p>
     <ul>
-      <li>To move to the full setup, choose <strong>Get More Features…</strong> in Settings, or click a dimmed feature. The phone stays paired.</li>
-      <li>To move back, choose <strong>Use Simple Setup…</strong> in Settings.</li>
+      <li>To turn Wireless debugging on, choose <strong>Get More Features…</strong> in Settings, or click a dimmed feature. The phone stays paired.</li>
+      <li>To stop using it, choose <strong>Use Without Wireless Debugging…</strong> in Settings.</li>
     </ul>
     <p class="top"><a href="#">Back to the list</a></p>
   </section>

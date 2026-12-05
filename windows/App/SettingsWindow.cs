@@ -303,16 +303,16 @@ public sealed class SettingsWindow : Window
         page.Children.Add(Row("Phone app", null, appLinked));
         var getMore = new Button { Content = "Get More Features…" };
         getMore.Click += (_, _) => GetMoreFeatures();
-        simpleRow = Row("Simple setup", LockedFeatures.Explanation, getMore);
+        simpleRow = Row("Without Wireless debugging", LockedFeatures.Explanation, getMore);
         page.Children.Add(simpleRow);
-        var useSimple = new Button { Content = "Use Simple Setup…" };
+        var useSimple = new Button { Content = "Use Without Wireless Debugging…" };
         useSimple.Click += async (_, _) =>
         {
             var dialog = new ContentDialog
             {
                 XamlRoot = Content.XamlRoot,
                 Title = "Use fewer features, without Wireless debugging?",
-                Content = "The simple setup works without developer options, but leaves out phone apps in windows, call sound on this PC, the phone's files and the webcam."
+                Content = "Without Wireless debugging, Nearside needs no developer options, but leaves out phone apps in windows, call sound on this PC, the phone's files and the webcam."
                     + (EngineHost.Current.HasDirectPairing ? "" : " Your phone scans a code to pair for it."),
                 PrimaryButtonText = "Switch",
                 CloseButtonText = "Cancel",
@@ -322,7 +322,7 @@ public sealed class SettingsWindow : Window
             Close();
             SetupPageRequested?.Invoke("simplePair");
         };
-        fullRow = Row("Full setup, with Wireless debugging", "The simple setup works without developer options, but leaves out phone apps in windows, call sound on this PC, the phone's files and the webcam.", useSimple);
+        fullRow = Row("With Wireless debugging", "Without it, Nearside needs no developer options, but leaves out phone apps in windows, call sound on this PC, the phone's files and the webcam.", useSimple);
         page.Children.Add(fullRow);
         page.Children.Add(battery);
         page.Children.Add(sharedPhone);
@@ -516,7 +516,7 @@ public sealed class SettingsWindow : Window
             var button = new Button { Content = "Get More Features…" };
             button.Click += (_, _) => getMore();
             lockRow = Row("Needs Wireless debugging",
-                "Not in the simple setup. The full setup adds it in about two minutes; your phone stays paired.", button);
+                "Needs Wireless debugging. Turning it on takes about two minutes; your phone stays paired.", button);
             holder = new ContentControl { Content = Body, HorizontalContentAlignment = HorizontalAlignment.Stretch, HorizontalAlignment = HorizontalAlignment.Stretch };
             Panel.Children.Add(Header(header));
             Panel.Children.Add(lockRow);
@@ -562,7 +562,7 @@ public sealed class SettingsWindow : Window
 /// What the simple setup leaves out, said the same way wherever it's offered.
 internal static class LockedFeatures
 {
-    public const string Explanation = "The simple setup connects to the Nearside app only. With Wireless debugging, Nearside also opens phone apps in windows here, plays calls through this PC, shows the phone's files and uses its camera as a webcam. Setup takes about two minutes, and your phone stays paired.";
+    public const string Explanation = "Without Wireless debugging, Nearside connects to its phone app only. With it, Nearside also opens phone apps in windows here, plays calls through this PC, shows the phone's files and uses its camera as a webcam. Turning it on takes about two minutes, and your phone stays paired.";
 }
 
 /// A feature the simple setup doesn't have, reached from outside the panel: set by the app to

@@ -402,7 +402,7 @@ public final class SyncEngine {
     public func startDirectPairing() {
         guard directPairing == nil, let offer = DirectPairingOffer.make(computerName: Platforms.current.computerName) else { return }
         directPairing = offer
-        setupLog.notice("showing a pairing code for the simple setup")
+        setupLog.notice("showing a pairing code, without Wireless debugging")
         directPairingTask = Task {
             let paired = await Task.detached { offer.complete(within: 600) }.value
             guard directPairing == offer else { return }
@@ -432,7 +432,7 @@ public final class SyncEngine {
         let os = ProcessInfo.processInfo.operatingSystemVersionString
         var lines = [
             "\(app), \(os)",
-            "Setup: \(connectionMode == .direct ? "simple (no Wireless debugging)" : "Wireless debugging")",
+            "Setup: \(connectionMode == .direct ? "without Wireless debugging" : "with Wireless debugging")",
             "State: \(state)\(searchProblem.map { ", \($0.rawValue)" } ?? ""), over USB: \(overUSB), phone app linked: \(appLinked)",
             "Failed attempts in a row: \(failedAttempts), other computers on the phone: \(otherComputers.count)",
         ]
@@ -516,7 +516,7 @@ public final class SyncEngine {
         saveSettingsNow()
         state = .searching
         searchingSince = Date()
-        setupLog.notice("using the simple setup")
+        setupLog.notice("using Nearside without Wireless debugging")
         tryAgainNow()
     }
     /// The features that own their messages (more move here over time).

@@ -4,15 +4,15 @@ Everything Nearside does, in detail. Each section describes the Mac; the Windows
 features, with its differences noted under each. For installing and setting up, see
 [Getting started](getting-started.md).
 
-Nearside has two setups. The full setup uses Android's Wireless debugging and has every feature
-here. The simple setup needs only the Nearside app; sections it leaves out say **Full setup**,
-and on the computer those features show dimmed, with **Get More Features…** to move up. The short
-list, with a switch between the two, is on the [website](https://ramiejleh.github.io/Nearside/#features)
+Nearside works with or without Android's Wireless debugging. With it, Nearside has every feature
+here. Without it, Nearside needs only its phone app; sections that need Wireless debugging say
+so, and on the computer those features show dimmed, with **Get More Features…** to turn it on. The
+short list, with a switch between the two, is on the [website](https://ramiejleh.github.io/Nearside/#features)
 (written from [features.json](features.json)).
 
 ## Phone apps on your computer
 
-**Full setup.** Any app on your phone opens in its own window on your computer, or you can open a whole second
+**Needs Wireless debugging.** Any app on your phone opens in its own window on your computer, or you can open a whole second
 phone with its own home screen.
 
 - **Real windows.** They work with the Dock, ⌘-Tab, Mission Control and Spotlight, plus a
@@ -54,7 +54,7 @@ the Start menu, each with a small Nearside badge. The launcher is Ctrl+Alt+N, an
 Copy on the phone and paste on the Mac, or the other way round. It happens by itself, without
 opening anything on the phone.
 
-**Simple setup:** what you copy on the computer goes to the phone, but Android doesn't let an
+**Without Wireless debugging:** what you copy on the computer goes to the phone, but Android doesn't let an
 ordinary app read the phone's clipboard in the background. To send text from the phone, share it
 to Nearside.
 
@@ -76,7 +76,7 @@ and each computer screenshot go to the phone's gallery.
 
 ## Files on the phone
 
-**Full setup.** Files in the panel opens the phone's Download and Documents folders in a window, folders first,
+**Needs Wireless debugging.** Files in the panel opens the phone's Download and Documents folders in a window, folders first,
 then files newest first. Double-click to open a file (documents, pictures, music and video open
 in their app; anything else is shown in its folder), drag it out, or right-click to save it to
 the Desktop or Downloads. Drop files from the computer on the window to copy them into the
@@ -91,11 +91,11 @@ call a small card under the menu-bar icon shows the time, Mute and End, and move
 phone and back in one click.
 
 **Calls** in the panel opens a Calls window: your contacts, with their pictures, recent calls, and
-a keypad. In the full setup, **Call** places the call and you talk through the computer; it says
+a keypad. With Wireless debugging, **Call** places the call and you talk through the computer; it says
 **Calling…** straight away, while the phone dials. You can also call a number from Messages or
 from clipboard history.
 
-**Simple setup:** calls ring, and you answer, decline or decline with a text; the call then
+**Without Wireless debugging:** calls ring, and you answer, decline or decline with a text; the call then
 talks on the phone. The Calls window shows contacts and recent calls, without calling.
 
 **On Windows:** calls ring as a Windows notification, and the in-call card sits above the
@@ -103,7 +103,7 @@ notification area.
 
 ## Phone camera as a webcam
 
-**Full setup.** Pick "Nearside Camera" in FaceTime, Zoom, a browser or Photo Booth: the phone's back or front
+**Needs Wireless debugging.** Pick "Nearside Camera" in FaceTime, Zoom, a browser or Photo Booth: the phone's back or front
 camera, upright however you hold it. The phone's camera is on only while an app uses it, and the
 phone says so, with a Stop button. Turn it on in **Settings → Phone apps → Phone camera** (macOS
 asks you to allow the camera extension once).
@@ -166,17 +166,17 @@ phone. RCS chats stay in Google Messages, where most group chats and photos are 
 
 ## Wi-Fi, USB and more than one computer
 
-- **Plug in a USB cable** (full setup) and the computer switches to it, then goes back to Wi-Fi when you
+- **Plug in a USB cable** (with Wireless debugging) and the computer switches to it, then goes back to Wi-Fi when you
   unplug. Windows needs no driver. The panel's status shows a cable icon while it's on USB. If another
   program (adb's server, Android Studio) is using the phone's USB connection, the panel says so
   and Nearside stays on Wi-Fi until that program lets go.
 - **After a reboot or a Wi-Fi change**, the phone turns Wireless debugging back on and the
-  computer restarts the helper. You do nothing. In the simple setup, the Nearside app reconnects
-  by itself.
+  computer restarts the helper. You do nothing. Without Wireless debugging, the Nearside app
+  reconnects by itself.
 - **One computer at a time**, unless you choose otherwise. If your Mac has the phone, the PC
   shows where it is, with **Connect** to take it over, and the other way round.
-- **Simple setup:** every computer paired with the phone can use it at once.
-- **Several computers at once in the full setup (experimental):** **Settings → Phone**, **Use this
+- **Without Wireless debugging:** every computer paired with the phone can use it at once.
+- **Several computers at once with Wireless debugging (experimental):** **Settings → Phone**, **Use this
   phone on several computers at once**. While it's on, the computers and the phone's helper log more about what goes where
   (names and counts, never what was copied or what a notification says). The
   switch is kept on the phone, so it applies to every computer paired with it. Then:
@@ -219,8 +219,8 @@ notifications or clipboard. Attach it to a GitHub issue.
 - **Nothing leaves your devices.** There is no server, account or telemetry.
 - **Pinned to your phone.** During pairing, the computer pins your phone's TLS key (the pairing
   code authenticates it), so a look-alike device on the network is refused. Over USB, the phone
-  must first prove it holds this computer's secret. In the simple setup, the phone and the
-  computer pin each other's keys when you scan the code, and talk only over TLS 1.3 on your
+  must first prove it holds this computer's secret. Without Wireless debugging, the phone and
+  the computer pin each other's keys when you scan the code, and talk only over TLS 1.3 on your
   network.
 - **Mutual authentication.** The computer and the helper prove to each other that they share a
   per-computer secret, without ever sending it. The helper only trusts the shell user and the
@@ -248,7 +248,7 @@ Please report it privately; see [SECURITY.md](../SECURITY.md).
   it from one to the other.
 - Windows: the PC asks the phone for H.264, as Windows' own HEVC decoder is a paid extension.
 - The Android app isn't on Google Play, because it needs SMS and notification access that
-  Google restricts. In the simple setup you install it from the pairing page, and Play Protect
+  Google restricts. Without Wireless debugging you install it from the pairing page, and Play Protect
   may block that until you pause it
   ([guide](https://ramiejleh.github.io/Nearside/guides/#install-blocked)).
 - Photos in the panel and the Photos window need Android 13 or later.

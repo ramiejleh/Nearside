@@ -142,7 +142,7 @@ public sealed class CallsWindow : Window
                 },
                 new TextBlock
                 {
-                    Text = "The simple setup shows your contacts and recent calls. Calling from this PC, with the sound here, needs the full setup. Your phone stays paired.",
+                    Text = "Your contacts and recent calls work without Wireless debugging. Calling from this PC, with the sound here, needs it. Your phone stays paired.",
                     FontSize = 12, Foreground = Blocks.Secondary, TextWrapping = TextWrapping.Wrap,
                 },
                 getMore,

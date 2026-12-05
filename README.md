@@ -36,25 +36,25 @@ directly, with no account and no server in between. It's free and open source.
 <img src="docs/images/panel.png" width="330" align="right" alt="Nearside's menu-bar panel showing clipboard history from the phone and the Mac (sample clips)">
 
 <!-- features:start -->
-- **Phone apps in windows.** Each app in its own window, in the Dock and ⌘-Tab on a Mac or the taskbar and Alt+Tab on a PC, at phone, foldable or tablet size, with its own sound. *(Full setup)*
-- **Works with the phone locked.** Phone apps open while the phone stays locked in your pocket, behind Touch ID or Windows Hello on the computer. *(Full setup)*
-- **A launcher.** Every phone app one shortcut away: ⌥⌘P on a Mac, Ctrl+Alt+N on a PC. *(Full setup)*
+- **Phone apps in windows.** Each app in its own window, in the Dock and ⌘-Tab on a Mac or the taskbar and Alt+Tab on a PC, at phone, foldable or tablet size, with its own sound. *(Needs Wireless debugging)*
+- **Works with the phone locked.** Phone apps open while the phone stays locked in your pocket, behind Touch ID or Windows Hello on the computer. *(Needs Wireless debugging)*
+- **A launcher.** Every phone app one shortcut away: ⌥⌘P on a Mac, Ctrl+Alt+N on a PC. *(Needs Wireless debugging)*
 - **Notifications.** Your phone's notifications as native ones, with their replies and buttons. Dismiss on one, gone on both. Mute any app, or all of them for a while.
 - **Text messages.** Read and send SMS, and see picture and group messages, in a Messages window.
 - **Incoming calls.** Phone calls and WhatsApp, Messenger or Signal calls ring on the computer: answer, decline, or decline with a text.
 - **Contacts and recent calls.** Your contacts, with their pictures, and recent calls in a Calls window.
-- **Calls through the computer.** Place a call from the Calls window, a text or a copied number, and talk through the computer's microphone and speakers. *(Full setup)*
-- **Clipboard.** Copy on one, paste on the other, with a searchable history. Items password managers mark as concealed are never kept. *(Simple setup: from the computer to the phone; from the phone, share text to Nearside.)*
+- **Calls through the computer.** Place a call from the Calls window, a text or a copied number, and talk through the computer's microphone and speakers. *(Needs Wireless debugging)*
+- **Clipboard.** Copy on one, paste on the other, with a searchable history. Items password managers mark as concealed are never kept. *(Without Wireless debugging: from the computer to the phone; from the phone, share text to Nearside.)*
 - **Photos and screenshots.** The phone's newest photos in the panel and all of them in a Photos window, to drag out or open. Screenshots can land on the other device by themselves.
 - **Files and links.** Send files both ways, by drag and drop or Android's share sheet. Share a link or some text from the phone and it's on the computer.
-- **The phone's folders.** The phone's Download and Documents folders in a Files window, to open, drag out or drop into. *(Full setup)*
+- **The phone's folders.** The phone's Download and Documents folders in a Files window, to open, drag out or drop into. *(Needs Wireless debugging)*
 - **Now playing.** What's playing on the phone, in the panel, with play, pause and skip, and on the computer's own media keys.
 - **Phone status.** Battery, signal and network in the menu bar or notification area, and a note when the battery runs low.
-- **Webcam.** The phone's camera in FaceTime, Teams, Zoom or a browser. *(Full setup)*
-- **Wi-Fi or USB.** Plug in a cable and the computer switches to it, then back to Wi-Fi when you unplug. *(Full setup)*
+- **Webcam.** The phone's camera in FaceTime, Teams, Zoom or a browser. *(Needs Wireless debugging)*
+- **Wi-Fi or USB.** Plug in a cable and the computer switches to it, then back to Wi-Fi when you unplug. *(Needs Wireless debugging)*
 
-The full setup uses Android's Wireless debugging. The simple setup needs only the Nearside app, and
-you can move up from it later without pairing again: see [Getting started](docs/getting-started.md#two-ways-to-set-up).
+Nearside works with or without Android's Wireless debugging. Without it, Nearside needs only its
+phone app, and you can turn it on later without pairing again: see [Getting started](docs/getting-started.md#two-ways-to-set-up).
 <!-- features:end -->
 
 <br clear="right">
@@ -81,11 +81,11 @@ You need macOS 14 or later, or Windows 11, and a phone with Android 11 or later 
    ```
 
 2. **Open it** and choose a setup. Both pair with a QR code the computer shows.
-   - **Full setup** (recommended): on the phone, go to **Developer options → Wireless debugging →
+   - **With Wireless debugging** (recommended): on the phone, go to **Developer options → Wireless debugging →
      Pair device with QR code** and scan it. The computer installs the phone app and keeps it up
      to date. No Developer options? Tap **Build number** seven times in **Settings →
      About phone**.
-   - **Simple setup**, without developer options: scan the code with the phone's camera. The page
+   - **Without Wireless debugging**, with no developer options: scan the code with the phone's camera. The page
      it opens has the Nearside app to install, then pairs it. Allow what the app asks for, for
      the features you want. The computer offers each update, and the phone asks before
      installing it.

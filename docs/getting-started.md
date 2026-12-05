@@ -43,25 +43,25 @@ checked: each one is verified against Nearside's own update key before it instal
 It installs for everyone on the PC (it asks for an administrator once, for the webcam). Nearside
 checks for updates by itself; **Check for updates** in its notification-area menu checks now.
 
-In the full setup, when either app updates, it updates the phone app too. In the simple setup,
-the computer offers each phone-app update, and the phone asks before installing it.
+With Wireless debugging, when either app updates, it updates the phone app too. Without it, the
+computer offers each phone-app update, and the phone asks before installing it.
 
 ## Two ways to set up
 
 The first launch opens a setup assistant, which asks how to connect. Both ways pair with a QR code
 your computer shows, and you can switch later in **Settings → Phone** without pairing again.
 
-| | Full setup (recommended) | Simple setup |
+| | With Wireless debugging (recommended) | Without Wireless debugging |
 |---|---|---|
 | **On the phone** | Developer options and Wireless debugging | The Nearside app only |
 | **Phone app** | Installed and updated by the computer | Downloaded from the pairing page; updates offered by the computer |
 | **Features** | All of them | Notifications, texts, incoming calls, contacts and recent calls, now playing, photos and screenshots, files and links, clipboard to the phone, phone status |
 | **Connection** | Wi-Fi or USB | Wi-Fi |
 
-The full list, with what each setup includes, is on the
+The full list, with what each way includes, is on the
 [website](https://ramiejleh.github.io/Nearside/#features).
 
-### Full setup
+### With Wireless debugging
 
 1. On the phone, open **Settings → About phone** and tap **Build number** seven times. This turns
    on **Developer options**.
@@ -75,7 +75,7 @@ On Xiaomi, Redmi and POCO phones, turn on two more switches first; see
 Wireless debugging accepts only computers you pair with it, and Nearside pins the phone's key at
 pairing, so no other device can stand in for it. [security.md](security.md) has the details.
 
-### Simple setup
+### Without Wireless debugging
 
 1. Scan the code your computer shows with the phone's camera, and tap the link.
 2. The page that opens has the Nearside app. Download and install it, then come back to the page.
@@ -84,8 +84,8 @@ pairing, so no other device can stand in for it. [security.md](security.md) has 
 3. Tap **Open Nearside**, then **Pair**. The app then asks for what its features need:
    notifications first, then texts, calls, photos and running in the background.
 
-Features the simple setup leaves out show dimmed on the computer. Clicking one, or **Get More
-Features…** in **Settings → Phone**, starts the full setup's steps; the phone stays paired.
+Features that need Wireless debugging show dimmed on the computer. Clicking one, or **Get More
+Features…** in **Settings → Phone**, starts the steps for turning it on; the phone stays paired.
 
 ## Build it yourself
 
@@ -132,7 +132,7 @@ whether it worked or not, and it becomes a row there.
 | Phone camera as a webcam, back and front | Tested | Tested | Mac: release builds only (needs Apple signing) |
 | USB cable | Tested | Tested | |
 | Wi-Fi (Wireless debugging) | Tested | Tested | |
-| Simple setup: pairing, and each of its features | Tested | Tested | New in 0.9 |
+| Without Wireless debugging: pairing, and each feature | Tested | Tested | New in 0.9 |
 | Calls window: contacts, recent calls, calling | Tested | Tested | New in 0.9 |
 | Phone-app windows at 90 or 120 frames a second | Not yet | Not yet | Android 14 or later |
 | Muting notifications, the Notifications tab | Not yet | Not yet | New |

@@ -119,8 +119,8 @@ switch. For a feature named `example`:
 
 1. **Its id and what it needs:** a case in `FeatureID` with its `requires` (`[.app]` if the
    phone app alone can do it, `[.app, .shell]` if it needs the helper). Add the id to
-   `Protocol.features` in `feature/Features.kt`, and to `Protocol.direct` if it works in the
-   simple setup. A test keeps the two lists in step.
+   `Protocol.features` in `feature/Features.kt`, and to `Protocol.direct` if it works
+   without Wireless debugging. A test keeps the two lists in step.
 2. **The phone:** a `PhoneFeature` with its message types, registered in `AppFeatures`. Answer a
    computer with `HelperConnection.reply`, which reaches that computer over either link. Only
    shell-only work goes in the helper.

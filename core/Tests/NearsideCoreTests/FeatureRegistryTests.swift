@@ -130,9 +130,9 @@ import Testing
                 let id = try #require(FeatureID(rawValue: engineID), "\(name): no FeatureID \(engineID)")
                 listed.insert(engineID)
                 if setup == "both" || setup == "partial" {
-                    #expect(id.requires == [.app], "\(name) is listed for the simple setup but needs more")
+                    #expect(id.requires == [.app], "\(name) is listed as working without Wireless debugging but needs it")
                 } else {
-                    #expect(id.requires.contains(.shell), "\(name) is listed as full setup only but needs only the app")
+                    #expect(id.requires.contains(.shell), "\(name) is listed as needing Wireless debugging but needs only the app")
                 }
             }
         }
