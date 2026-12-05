@@ -20,12 +20,13 @@ final class CallsWindowController: NSObject, NSWindowDelegate {
             let window = window ?? makeWindow()
             self.window = window
             engine.phoneBook.isOpen = true
-            NSApp.activate()
             window.makeKeyAndOrderFront(nil)
+            DockPresence.opened("calls")
         }
     }
 
     func windowWillClose(_ notification: Notification) {
+        DockPresence.closed("calls")
         engine.phoneBook.isOpen = false
     }
 

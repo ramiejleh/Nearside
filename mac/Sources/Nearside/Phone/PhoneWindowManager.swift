@@ -261,10 +261,8 @@ final class PhoneWindowManager {
     }
 
     private func updateActivationPolicy() {
-        let wanted: NSApplication.ActivationPolicy = windows.isEmpty && phoneWindow == nil ? .accessory : .regular
-        guard NSApp.activationPolicy() != wanted else { return }
-        NSApp.setActivationPolicy(wanted)
-        if wanted == .regular { Self.bringToFront() } // otherwise the menu bar may not switch over
+        DockPresence.phoneWindowsOpen = !windows.isEmpty || phoneWindow != nil
+        DockPresence.update()
     }
 
     /**
@@ -405,5 +403,37 @@ enum PhoneSpotlight {
     static func remove() {
         CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: [domain]) { _ in }
         UserDefaults.standard.removeObject(forKey: "PhoneApps.spotlightSignature")
+    }
+}
+
+/// The Dock icon: Nearside is a menu-bar app, but while a window of the phone's things is open
+/// (a phone app, Messages, Calls, Photos, Files) it shows in the Dock and the app switcher, so the
+/// window can be found again.
+@MainActor
+enum DockPresence {
+    /// Phone app windows or the phone window (PhoneWindowManager).
+    static var phoneWindowsOpen = false
+    /// Nearside's own windows open now, by name.
+    private static var open: Set<String> = []
+
+    /// A window opened: the Dock icon, and in front (after Touch ID, a plain activate is refused
+    /// and the window opened behind, with nothing in the Dock to find it by).
+    static func opened(_ name: String) {
+        open.insert(name)
+        update()
+        PhoneWindowManager.bringToFront()
+    }
+
+    static func closed(_ name: String) {
+        open.remove(name)
+        // Let the close finish before the Dock icon goes (switching policy mid-close drops focus).
+        DispatchQueue.main.async { update() }
+    }
+
+    static func update() {
+        let wanted: NSApplication.ActivationPolicy = phoneWindowsOpen || !open.isEmpty ? .regular : .accessory
+        guard NSApp.activationPolicy() != wanted else { return }
+        NSApp.setActivationPolicy(wanted)
+        if wanted == .regular { PhoneWindowManager.bringToFront() } // otherwise the menu bar may not switch over
     }
 }

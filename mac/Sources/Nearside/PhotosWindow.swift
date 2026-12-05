@@ -20,12 +20,13 @@ final class PhotosWindowController: NSObject, NSWindowDelegate {
             let window = window ?? makeWindow()
             self.window = window
             engine.library.open()
-            NSApp.activate()
             window.makeKeyAndOrderFront(nil)
+            DockPresence.opened("photos")
         }
     }
 
     func windowWillClose(_ notification: Notification) {
+        DockPresence.closed("photos")
         engine.library.close()
     }
 

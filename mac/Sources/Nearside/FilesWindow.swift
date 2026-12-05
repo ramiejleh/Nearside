@@ -21,12 +21,13 @@ final class FilesWindowController: NSObject, NSWindowDelegate {
             let window = window ?? makeWindow()
             self.window = window
             engine.files.open()
-            NSApp.activate()
             window.makeKeyAndOrderFront(nil)
+            DockPresence.opened("files")
         }
     }
 
     func windowWillClose(_ notification: Notification) {
+        DockPresence.closed("files")
         engine.files.close()
     }
 

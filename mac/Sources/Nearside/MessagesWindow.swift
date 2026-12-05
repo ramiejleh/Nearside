@@ -19,12 +19,13 @@ final class MessagesWindowController: NSObject, NSWindowDelegate {
             let window = window ?? makeWindow()
             self.window = window
             engine.messages.isOpen = true
-            NSApp.activate()
             window.makeKeyAndOrderFront(nil)
+            DockPresence.opened("messages")
         }
     }
 
     func windowWillClose(_ notification: Notification) {
+        DockPresence.closed("messages")
         engine.messages.isActive = false
         engine.messages.isOpen = false
     }
