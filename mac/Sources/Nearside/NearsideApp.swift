@@ -196,7 +196,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let env = ProcessInfo.processInfo.environment
         guard let which = env["NEARSIDE_TEST_VIEW"], let path = env["NEARSIDE_TEST_OVERLAY"] else { return }
         let (root, size): (AnyView, NSSize) = switch which {
-        case "settings": (AnyView(SettingsView(engine: engine, onDone: {}, openSetup: {})), NSSize(width: 380, height: 540))
+        case "settings": (AnyView(SettingsView(engine: engine, onDone: {}, openSetup: {})), NSSize(width: 640, height: 700))
         case "messages": (AnyView(MessagesView(engine: engine)), NSSize(width: 820, height: 560))
         case "calls": (AnyView(CallsView(engine: engine)), NSSize(width: 640, height: 500))
         case "call": (AnyView(VStack(spacing: 20) {
@@ -206,6 +206,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         default: (AnyView(PanelView(engine: engine, openMessages: {}, openSetup: {}, openApps: {}, openApp: { _ in })),NSSize(width: 380, height: 540))
         }
         let dark = env["NEARSIDE_TEST_DARK"] == "1"
+        // NEARSIDE_TEST_SETTINGS_TAB=general|notifications|sharing|phoneApps|phone|help: Settings' tab.
+        if let tab = env["NEARSIDE_TEST_SETTINGS_TAB"] { UserDefaults.standard.set(tab, forKey: "Settings.tab") }
         // NEARSIDE_TEST_DEMO=1: sample notifications, clips and photos (nothing of yours), and
         // NEARSIDE_TEST_TAB=notifications|clipboard picks the panel's tab.
         if env["NEARSIDE_TEST_DEMO"] == "1" {

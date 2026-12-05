@@ -436,7 +436,7 @@ struct SegmentedTabs<Value: Hashable>: View {
         } label: {
             HStack(spacing: 6) {
                 if let symbol = segment.symbol {
-                    Image(systemName: selected ? "\(symbol).fill" : symbol)
+                    Image(systemName: selected && NSImage(systemSymbolName: "\(symbol).fill", accessibilityDescription: nil) != nil ? "\(symbol).fill" : symbol)
                         .font(.system(size: 12, weight: .medium))
                         .frame(width: 16)
                 }

@@ -82,7 +82,9 @@ public sealed class SettingsWindow : Window
         ("smoother", "Smoother", "Less detail, so fewer stalls. Best on busy Wi-Fi."),
     ];
     private readonly NotificationApps notificationApps;
-    private ScrollViewer? settingsPage;
+    private FrameworkElement? settingsPage;
+    /// The tab shown, kept between openings.
+    private const string TabKey = "SettingsTab";
     private static readonly int[] FrameRates = [60, 90, 120];
     private readonly ComboBox cameraSide = new() { MinWidth = 130, Items = { "Back", "Front" } };
     private readonly ComboBox notificationClick = new() { MinWidth = 150, Items = { "On this PC", "On your phone" } };
@@ -235,8 +237,15 @@ public sealed class SettingsWindow : Window
             SetupRequested?.Invoke();
         };
 
-        var page = new StackPanel { Spacing = 8, Padding = new Thickness(28, 20, 28, 28), MaxWidth = 720 };
-        page.Children.Add(new TextBlock { Text = "Settings", FontSize = 28, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
+        // Tabs, the same as the Mac's (SettingsTab in SettingsView.swift): one short page each.
+        StackPanel Page() => new() { Spacing = 8, Padding = new Thickness(28, 8, 28, 28), MaxWidth = 720 };
+        var general = Page();
+        var notifications = Page();
+        var sharing = Page();
+        var phoneApps = Page();
+        var phone = Page();
+        var help = Page();
+        var page = general;
         page.Children.Add(Header("Features"));
         page.Children.Add(clipboard);
         page.Children.Add(mirror);
@@ -249,6 +258,7 @@ public sealed class SettingsWindow : Window
             Text = "Turned off, a feature leaves the panel and nothing of it crosses between your devices.",
             FontSize = 12, Foreground = Blocks.Secondary, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 2, 0, 0),
         });
+        page = notifications;
         page.Children.Add(Header("Notifications"));
         page.Children.Add(notificationApps.Entry);
         clickRow = Row("Clicking a notification opens it", "Either way, “Open on PC” in a notification opens it in a window here.", notificationClick);
@@ -261,6 +271,7 @@ public sealed class SettingsWindow : Window
         page.Children.Add(ring);
         page.Children.Add(Header("Now playing"));
         page.Children.Add(mediaKeys);
+        page = sharing;
         page.Children.Add(Header("Screenshots"));
         page.Children.Add(screenshots);
         page.Children.Add(screenshotsToPhone);
@@ -269,18 +280,24 @@ public sealed class SettingsWindow : Window
         phoneAppsSection.Body.Children.Add(enterSends);
         phoneAppsSection.Body.Children.Add(qualityRow);
         phoneAppsSection.Body.Children.Add(Row("Frame rate", "Above 60, scrolling is smoother on a fast screen; it needs good Wi-Fi and Android 14 or later. For windows opened from now on.", frameRate));
+        page = general;
         // Every setup: texts, calls, photos and files show here as phone apps do.
         page.Children.Add(Header("Privacy"));
         page.Children.Add(Row("Ask for Windows Hello", "Your texts, calls, photos, files and phone apps work while your phone is locked, so this PC asks before showing them.", hello));
+        page = phoneApps;
         page.Children.Add(phoneAppsSection.Panel);
         phoneFilesSection.Body.Children.Add(fileDragsRow);
+        page = sharing;
         page.Children.Add(phoneFilesSection.Panel);
         cameraSection.Body.Children.Add(Row("Camera", "Apps on this PC can use your phone as a webcam: choose \u201CNearside Camera\u201D. The back camera is the better one; this takes effect the next time an app starts it.", cameraSide));
+        page = phoneApps;
         page.Children.Add(cameraSection.Panel);
+        page = sharing;
         page.Children.Add(Header("Clipboard"));
         page.Children.Add(Row("Keep in history", "Older items are removed as new ones arrive.", historyLimit));
         page.Children.Add(arrival);
         page.Children.Add(toast);
+        page = phone;
         page.Children.Add(Header("Phone"));
         page.Children.Add(Row("Paired with", null, pairedWith));
         page.Children.Add(Row("Phone app", null, appLinked));
@@ -314,6 +331,7 @@ public sealed class SettingsWindow : Window
         alsoConnectedRow = Row("Also connected", null, alsoConnected);
         page.Children.Add(alsoConnectedRow);
         page.Children.Add(Row("Use another phone, or pair again", null, forget));
+        page = help;
         // Short guides on the website: setup on some phones, and fixing common problems.
         page.Children.Add(Header("Guides"));
         foreach (var guide in EngineHost.Current.Guides)
@@ -323,6 +341,7 @@ public sealed class SettingsWindow : Window
             open.Click += async (_, _) => await Windows.System.Launcher.LaunchUriAsync(new Uri(guide.Url));
             page.Children.Add(Row(guide.Title, guide.Summary, open));
         }
+        page = general;
         page.Children.Add(Header("General"));
         page.Children.Add(startup);
         // The version, and checking for a newer one now (as the tray menu's Check for updates).
@@ -330,6 +349,8 @@ public sealed class SettingsWindow : Window
         checkUpdates.Click += (_, _) => Updates.Check();
         page.Children.Add(Row($"Nearside {(Updates.Build.Length > 0 ? Updates.Version : "(development build)")}",
             Updates.Available ? "Checked once a day; you choose when to install." : "Development builds don't update themselves.", checkUpdates));
+        page = help;
+        page.Children.Add(Header("Bug reports"));
         var saveLogs = new Button { Content = "Save Logs" };
         saveLogs.Click += async (_, _) =>
         {
@@ -340,7 +361,35 @@ public sealed class SettingsWindow : Window
         };
         page.Children.Add(Row("Logs for a bug report",
             "What Nearside did recently on this PC and the phone: connection steps, app and device names. Never your messages, notifications or clipboard. Attach the file to your GitHub issue.", saveLogs));
-        settingsPage = new ScrollViewer { Content = page };
+        // The clipboard first, then screenshots and files, as on the Mac.
+        var shots = sharing.Children.Take(4).ToList();
+        foreach (var shot in shots) sharing.Children.Remove(shot);
+        foreach (var shot in shots) sharing.Children.Add(shot);
+        var pages = new (string Title, string Glyph, StackPanel Page)[]
+        {
+            ("General", "\uE713", general), ("Notifications", "\uEA8F", notifications), ("Sharing", "\uE8C8", sharing),
+            ("Phone apps", "\uF0E2", phoneApps), ("Phone", "\uE8EA", phone), ("Help", "\uE897", help),
+        };
+        var scroller = new ScrollViewer();
+        var tabs = new SelectorBar { Margin = new Thickness(20, 12, 20, 4) };
+        foreach (var (title, glyph, _) in pages) tabs.Items.Add(new SelectorBarItem { Text = title, Icon = new FontIcon { Glyph = glyph } });
+        tabs.SelectionChanged += (_, _) =>
+        {
+            var index = Math.Max(0, tabs.Items.IndexOf(tabs.SelectedItem));
+            scroller.Content = pages[index].Page;
+            scroller.ChangeView(null, 0, null, disableAnimation: true);
+            AppSettings.Set(TabKey, index.ToString());
+        };
+        var shown = int.TryParse(AppSettings.Get(TabKey), out var saved) && saved >= 0 && saved < pages.Length ? saved : 0;
+        tabs.SelectedItem = tabs.Items[shown];
+        scroller.Content = pages[shown].Page;
+        var root = new Grid();
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        root.Children.Add(tabs);
+        Grid.SetRow(scroller, 1);
+        root.Children.Add(scroller);
+        settingsPage = root;
         Content = settingsPage;
         if (EngineHost.IsDemo && Environment.GetCommandLineArgs().Contains("--apps")) notificationApps.Open(); // its screenshot
 
@@ -353,7 +402,7 @@ public sealed class SettingsWindow : Window
     {
         var hwnd = Microsoft.UI.Win32Interop.GetWindowFromWindowId(AppWindow.Id);
         var scale = Win32.GetDpiForWindow(hwnd) / 96.0;
-        AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(640 * scale), (int)(720 * scale)));
+        AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(780 * scale), (int)(740 * scale)));
         var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         AppWindow.Move(new Windows.Graphics.PointInt32(area.X + (area.Width - AppWindow.Size.Width) / 2,
                                                          area.Y + (area.Height - AppWindow.Size.Height) / 2));

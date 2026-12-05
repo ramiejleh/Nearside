@@ -30,12 +30,12 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     }
 
     private func makeWindow() -> NSWindow {
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 680),
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 700),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
                               backing: .buffered, defer: false)
         window.title = "\(Flavor.appName) Settings"
         window.isReleasedWhenClosed = false
-        window.contentMinSize = NSSize(width: 460, height: 420)
+        window.contentMinSize = NSSize(width: 600, height: 420)
         window.contentView = NSHostingView(rootView: SettingsView(
             engine: engine,
             onDone: { [weak self] in self?.close() },
