@@ -83,3 +83,11 @@ import Testing
         #expect(sent.count == 4)
     }
 }
+
+@Suite struct SetupMessageTests {
+    @Test func xiaomisBlockedInstallSaysWhichSwitch() {
+        #expect(SyncEngine.friendly("adb: failed to install: Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]").contains("Install via USB"))
+        #expect(SyncEngine.friendly("Failure [INSTALL_FAIL_USER_RESTRICTED]").contains("Install via USB"))
+        #expect(SyncEngine.friendly("something else") == "something else")
+    }
+}

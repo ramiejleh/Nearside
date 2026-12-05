@@ -17,6 +17,12 @@ final class SetupWindowController: NSObject, NSWindowDelegate {
     func show() {
         let window = window ?? makeWindow()
         self.window = window
+        // Closed since it was last shown: start again from the beginning. The window is kept
+        // (not released), and its pages remembered where they finished, so setting up again
+        // opened on "You're all set" with no way back.
+        if !window.isVisible {
+            window.contentView = NSHostingView(rootView: SetupWizard(engine: engine, close: { [weak window] in window?.close() }).tint(Theme.accent))
+        }
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
     }

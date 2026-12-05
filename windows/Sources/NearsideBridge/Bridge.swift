@@ -260,6 +260,13 @@ public func nearside_snapshot() -> UnsafeMutablePointer<CChar>? {
     duplicate(MainActor.assumeIsolated { Bridge.engine.map { Bridge.json(Snapshot.make($0)) } ?? "{}" })
 }
 
+/// The top of a log saved for a bug report (SyncEngine.diagnosticsSummary); free it with nearside_free.
+@_cdecl("nearside_diagnostics")
+public func nearside_diagnostics(_ app: UnsafePointer<CChar>) -> UnsafeMutablePointer<CChar>? {
+    let name = String(cString: app)
+    return duplicate(MainActor.assumeIsolated { Bridge.engine?.diagnosticsSummary(app: name) ?? name })
+}
+
 /// One slice of it (a name from a "changed" event), as JSON with its own top-level keys.
 @_cdecl("nearside_snapshot_slice")
 public func nearside_snapshot_slice(_ name: UnsafePointer<CChar>) -> UnsafeMutablePointer<CChar>? {

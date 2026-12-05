@@ -319,6 +319,10 @@ public sealed class SettingsWindow : Window
         checkUpdates.Click += (_, _) => Updates.Check();
         page.Children.Add(Row($"Nearside {(Updates.Build.Length > 0 ? Updates.Version : "(development build)")}",
             Updates.Available ? "Checked once a day; you choose when to install." : "Development builds don't update themselves.", checkUpdates));
+        var saveLogs = new Button { Content = "Save Logs" };
+        saveLogs.Click += async (_, _) => await SaveLogsAsync();
+        page.Children.Add(Row("Logs for a bug report",
+            "What Nearside did recently, without names, numbers or message content. Attach the file to your GitHub issue.", saveLogs));
         settingsPage = new ScrollViewer { Content = page };
         Content = settingsPage;
         if (EngineHost.IsDemo && Environment.GetCommandLineArgs().Contains("--apps")) notificationApps.Open(); // its screenshot
@@ -388,6 +392,27 @@ public sealed class SettingsWindow : Window
         alsoConnected.Text = string.Join(", ", s.OtherComputers);
         if (alsoConnectedRow != null)
             alsoConnectedRow.Visibility = s.SharedPhone == true && s.OtherComputers.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// The app's log, headed by how it's set up and connected now, into a file the user picks.
+    private async Task SaveLogsAsync()
+    {
+        var picker = new Windows.Storage.Pickers.FileSavePicker { SuggestedFileName = $"Nearside logs {DateTime.Now:yyyy-MM-dd}" };
+        picker.FileTypeChoices.Add("Text", [".txt"]);
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, Microsoft.UI.Win32Interop.GetWindowFromWindowId(AppWindow.Id));
+        var file = await picker.PickSaveFileAsync();
+        if (file == null) return;
+        string header;
+        unsafe
+        {
+            var p = Native.Diagnostics($"Nearside {(Updates.Build.Length > 0 ? Updates.Version : "(development build)")} for Windows");
+            try { header = System.Runtime.InteropServices.Marshal.PtrToStringUTF8((nint)p) ?? ""; }
+            finally { Native.Free(p); }
+        }
+        var text = header + Environment.NewLine + Environment.NewLine + await Task.Run(Log.ReadAll);
+        await Windows.Storage.FileIO.WriteTextAsync(file, text);
+        Log.Info("logs saved for a bug report");
+        System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{file.Path}\"");
     }
 
     /// To the Wireless debugging steps (the phone stays paired).

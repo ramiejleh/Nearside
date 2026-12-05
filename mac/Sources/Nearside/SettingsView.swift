@@ -325,6 +325,12 @@ struct SettingsView: View {
                         Toggle("Check for updates automatically", isOn: $automaticUpdates)
                             .onChange(of: automaticUpdates) { _, on in Updates.automaticChecks = on }
                     }
+                    LabeledContent {
+                        Button("Save Logs…") { LogExport.save(engine: engine) }.buttonStyle(SecondaryButtonStyle())
+                    } label: {
+                        Text("Logs for a bug report")
+                        Text("What Nearside did since it started, without names, numbers or message content. Attach the file to your GitHub issue.")
+                    }
                 }
 
                 if engine.state == .connected, engine.clipboardToastHidden != nil || !engine.hasShell {

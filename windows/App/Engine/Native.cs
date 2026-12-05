@@ -23,6 +23,10 @@ internal static unsafe partial class Native
     [LibraryImport(Dll, EntryPoint = "nearside_snapshot")]
     public static partial byte* SnapshotJson();
 
+    /// The top of a log saved for a bug report (free with Free).
+    [LibraryImport(Dll, EntryPoint = "nearside_diagnostics", StringMarshalling = StringMarshalling.Utf8)]
+    public static partial byte* Diagnostics(string app);
+
     /// One slice of the snapshot (named by a "changed" event), with its own top-level keys.
     [LibraryImport(Dll, EntryPoint = "nearside_snapshot_slice", StringMarshalling = StringMarshalling.Utf8)]
     public static partial byte* SnapshotSlice(string name);

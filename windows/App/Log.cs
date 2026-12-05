@@ -7,6 +7,17 @@ internal static class Log
     private static readonly string FilePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Nearside", "nearside.log");
 
+    /// The log (with the one before it, when it rolled over) as text, oldest first: for a bug report.
+    public static string ReadAll()
+    {
+        lock (Gate)
+        {
+            var parts = new[] { FilePath + ".old", FilePath }.Where(File.Exists).Select(File.ReadAllText);
+            var text = string.Concat(parts);
+            return text.Length == 0 ? "(nothing logged yet)" : text;
+        }
+    }
+
     public static void Info(string message) => Write("info", message);
     public static void Error(string message) => Write("error", message);
 

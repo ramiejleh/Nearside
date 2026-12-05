@@ -223,12 +223,22 @@ public enum Adb {
         return r
     }
 
-    /// What setup grants so the app works in the background.
-    static func grantBackground(_ serial: String) {
-        _ = shell(serial, "pm grant \(appPackage) android.permission.WRITE_SECURE_SETTINGS")
+    /// What setup grants so the app works in the background. False when the phone refused the
+    /// app the right to turn Wireless debugging back on (Xiaomi's phones do, unless "USB
+    /// debugging (Security settings)" is on).
+    @discardableResult
+    static func grantBackground(_ serial: String) -> Bool {
+        let secure = shell(serial, "pm grant \(appPackage) android.permission.WRITE_SECURE_SETTINGS")
         _ = shell(serial, "cmd deviceidle whitelist +\(appPackage)")
         // Launching once takes the app out of the "stopped" state so it gets BOOT_COMPLETED.
         _ = shell(serial, "am start -n \(appPackage)/dev.nearside.MainActivity")
+        return secure.ok && !secure.out.contains("Exception")
+    }
+
+    /// A Xiaomi, Redmi or POCO phone (MIUI or HyperOS), whose extra developer switches setup names.
+    static func isXiaomi(_ serial: String) -> Bool {
+        let r = shell(serial, "getprop ro.product.manufacturer; getprop ro.product.brand")
+        return r.ok && ["xiaomi", "redmi", "poco"].contains { r.out.lowercased().contains($0) }
     }
 
     /// Grants or revokes the app's notification access (no settings screen needed).

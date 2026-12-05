@@ -426,6 +426,21 @@ public final class SyncEngine {
         id.requires.isSubset(of: channel.capabilities)
     }
 
+    /// The top of a log saved for a bug report: how this computer is set up and connected now.
+    /// No names, numbers or content: those stay out of logs.
+    public func diagnosticsSummary(app: String) -> String {
+        let os = ProcessInfo.processInfo.operatingSystemVersionString
+        var lines = [
+            "\(app), \(os)",
+            "Setup: \(connectionMode == .direct ? "simple (no Wireless debugging)" : "Wireless debugging")",
+            "State: \(state)\(searchProblem.map { ", \($0.rawValue)" } ?? ""), over USB: \(overUSB), phone app linked: \(appLinked)",
+            "Failed attempts in a row: \(failedAttempts), other computers on the phone: \(otherComputers.count)",
+        ]
+        if let problem = phoneAppProblem { lines.append("Phone app problem: \(problem)") }
+        if inUseOn != nil { lines.append("In use on another computer") }
+        return lines.joined(separator: "\n")
+    }
+
     /// Calling a number from this computer: the helper places it (and its sound comes here), so
     /// only with Wireless debugging. The simple setup shows contacts and recent calls only.
     public var canPlaceCalls: Bool { hasShell }
@@ -1740,7 +1755,7 @@ public final class SyncEngine {
         if first <= 3 {
             guard await runStep(3, tries: 2, {
                 guard let serial = Adb.ensureConnected(pinned: phoneSerial, wait: 15) else { return "Lost the connection to the phone." }
-                Adb.grantBackground(serial)
+                guard Adb.grantBackground(serial) || !Adb.isXiaomi(serial) else { return Self.xiaomiSecuritySettings }
                 return nil
             }) else { return }
         }
@@ -1792,7 +1807,14 @@ public final class SyncEngine {
         setupLog.notice("setup step \"\(setupSteps[index].title)\" failed: \(message)")
     }
 
-    nonisolated private static func friendly(_ adbOutput: String) -> String {
+    /// Xiaomi's phones refuse the app the right to turn Wireless debugging back on without this
+    /// switch, and then can't reconnect after changing Wi-Fi.
+    nonisolated static let xiaomiSecuritySettings = "Your phone didn't let Nearside turn Wireless debugging back on by itself, so it couldn't reconnect after changing Wi-Fi. On Xiaomi, Redmi and POCO phones, turn on USB debugging (Security settings) in Developer options, then try again."
+
+    nonisolated static func friendly(_ adbOutput: String) -> String {
+        if adbOutput.contains("INSTALL_FAILED_USER_RESTRICTED") || adbOutput.contains("INSTALL_FAIL_USER_RESTRICTED") {
+            return "Your phone blocked installing Nearside from this computer. On Xiaomi, Redmi and POCO phones, turn on Install via USB in Developer options (it needs a Xiaomi account, and often only works on mobile data, not Wi-Fi), then try again."
+        }
         if adbOutput.contains("Wrong password") || adbOutput.contains("failed to pair") {
             return "The pairing code didn't work. Codes expire quickly; tap \"Pair device with pairing code\" again for a new one."
         }

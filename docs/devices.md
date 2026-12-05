@@ -26,6 +26,22 @@ The phone Nearside is built on, used every day with a MacBook Air (Apple M5) and
 Every feature works, over Wi-Fi and over USB. Phone-app windows at 90 or 120 frames a second
 haven't been checked yet.
 
+### Xiaomi, Redmi and POCO (HyperOS, MIUI)
+
+Wireless debugging alone isn't enough on these phones: HyperOS blocks installing apps over it, and
+stops Nearside from turning Wireless debugging back on after the phone changes Wi-Fi. Before
+setup ([#2](https://github.com/ramiejleh/Nearside/issues/2), found on a POCO F6):
+
+1. Sign in to a Xiaomi account on the phone (Settings, Xiaomi account). HyperOS won't change the
+   next two switches without one.
+2. Switch Wi-Fi off and use mobile data for a moment: Xiaomi's check of the switches often fails
+   over Wi-Fi.
+3. In Settings, Additional settings, Developer options, turn on **Install via USB** and **USB
+   debugging (Security settings)**. Despite the names, both apply to Wireless debugging too.
+4. Turn Wi-Fi back on, on the same network as the computer, and run setup.
+
+Setup says which switch is missing if it hits either block.
+
 ## What tends to differ between phones
 
 - **Calls through the computer** use the in-call audio paths that Pixel's Call Screen uses. Phones
