@@ -1842,11 +1842,11 @@ public final class SyncEngine {
 
     /// Xiaomi's phones refuse the app the right to turn Wireless debugging back on without this
     /// switch, and then can't reconnect after changing Wi-Fi.
-    nonisolated static let xiaomiSecuritySettings = "Your phone didn't let Nearside turn Wireless debugging back on by itself, so it couldn't reconnect after changing Wi-Fi. On Xiaomi, Redmi and POCO phones, turn on USB debugging (Security settings) in Developer options, then try again."
+    nonisolated static let xiaomiSecuritySettings = "Your phone won't let Nearside turn Wireless debugging back on, so it can't reconnect after changing Wi-Fi. On Xiaomi, Redmi and POCO phones, turn on USB debugging (Security settings) in Developer options, then try again."
 
     nonisolated static func friendly(_ adbOutput: String) -> String {
         if adbOutput.contains("INSTALL_FAILED_USER_RESTRICTED") || adbOutput.contains("INSTALL_FAIL_USER_RESTRICTED") {
-            return "Your phone blocked installing Nearside from this computer. On Xiaomi, Redmi and POCO phones, turn on Install via USB in Developer options (it needs a Xiaomi account, and often only works on mobile data, not Wi-Fi), then try again."
+            return "Your phone blocked installing Nearside from this computer. On Xiaomi, Redmi and POCO phones, turn on Install via USB in Developer options, then try again. It needs a Xiaomi account, and often turns on only over mobile data."
         }
         if adbOutput.contains("Wrong password") || adbOutput.contains("failed to pair") {
             return "The pairing code didn't work. Codes expire quickly; tap \"Pair device with pairing code\" again for a new one."

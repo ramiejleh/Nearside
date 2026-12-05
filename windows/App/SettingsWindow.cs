@@ -314,6 +314,15 @@ public sealed class SettingsWindow : Window
         alsoConnectedRow = Row("Also connected", null, alsoConnected);
         page.Children.Add(alsoConnectedRow);
         page.Children.Add(Row("Use another phone, or pair again", null, forget));
+        // Short guides on the website: setup on some phones, and fixing common problems.
+        page.Children.Add(Header("Guides"));
+        foreach (var guide in EngineHost.Current.Guides)
+        {
+            var open = new Button { Content = "Open" };
+            ToolTipService.SetToolTip(open, "Opens in your browser");
+            open.Click += async (_, _) => await Windows.System.Launcher.LaunchUriAsync(new Uri(guide.Url));
+            page.Children.Add(Row(guide.Title, guide.Summary, open));
+        }
         page.Children.Add(Header("General"));
         page.Children.Add(startup);
         // The version, and checking for a newer one now (as the tray menu's Check for updates).

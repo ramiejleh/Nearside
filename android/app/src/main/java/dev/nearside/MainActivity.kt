@@ -89,6 +89,9 @@ class MainActivity : Activity() {
             background = rounded(surface, 22)
         }
         column.addView(checklist, block())
+        // Guides on the website (the same list as the computers' Settings): opened in the browser.
+        column.addView(text(15f, bold = true).apply { text = "Guides"; setTextColor(soft); setPadding(dp(6), 0, 0, dp(8)) }, block(top = 28))
+        column.addView(guideList(), block())
         footer = text(13f).apply { setTextColor(soft); setPadding(dp(6), 0, dp(6), 0) }
         column.addView(footer, block(top = 20))
 
@@ -222,6 +225,27 @@ class MainActivity : Activity() {
             .sortedWith(compareBy({ !it.connected }, { it.name.lowercase() }))
     }
 
+    /** Each guide as a line, title and summary, opening it in the browser. */
+    private fun guideList(): LinearLayout {
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = rounded(surface, 22) }
+        Guides.all.forEachIndexed { i, guide ->
+            val line = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(18), dp(12), dp(16), dp(12))
+                isClickable = true
+                isFocusable = true
+                contentDescription = "${guide.title}. ${guide.summary} Opens in your browser."
+                setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(guide.url))) }
+            }
+            line.addView(text(15f, bold = true).apply { text = guide.title })
+            line.addView(text(13.5f).apply { text = guide.summary; setTextColor(soft) })
+            list.addView(line)
+            if (i < Guides.all.size - 1) list.addView(View(this).apply { setBackgroundColor(divider) },
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply { marginStart = dp(18) })
+        }
+        return list
+    }
+
     /** The computers, each with its setup and a check (connected) or a cross (away); rebuilt only on a change. */
     private fun showComputers(computers: List<Computer>) {
         computersTitle.visibility = if (computers.isEmpty()) View.GONE else View.VISIBLE
@@ -282,7 +306,7 @@ class MainActivity : Activity() {
                 startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
             }, last = true)
         val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
-        footer.text = "Simple setup, without Wireless debugging. Your $computer can unlock more features with it.\nVersion $version"
+        footer.text = "Simple setup, without Wireless debugging. Get More Features on your $computer adds the rest.\nVersion $version"
     }
 
     private fun permissionRow(title: String, permissions: List<String>, okText: String, todoText: String) {

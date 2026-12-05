@@ -311,6 +311,25 @@ struct SettingsView: View {
                 }
                 .disabled(!engine.clipboardSync)
 
+                // Short guides on the website: setup on some phones, and fixing common problems.
+                Section("Guides") {
+                    ForEach(Guide.all) { guide in
+                        Button { NSWorkspace.shared.open(guide.url) } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(guide.title).foregroundStyle(.primary)
+                                    Text(guide.summary).font(.system(size: 11.5)).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "arrow.up.forward.square").foregroundStyle(.secondary)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .help("Opens in your browser")
+                    }
+                }
+
                 Section("General") {
                     Toggle("Open at login", isOn: $launchAtLogin)
                         .onChange(of: launchAtLogin) { _, enabled in

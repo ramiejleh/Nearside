@@ -299,9 +299,9 @@ public sealed partial class SetupWindow : Window
     private void BuildPathPage()
     {
         fullOption = PathOption("Full setup", "Recommended",
-            "Uses Wireless debugging. Safe and secure, with a few more steps to set up.", false);
+            "Uses Wireless debugging, which only accepts computers you pair. A few more steps to set up.", false);
         simpleOption = PathOption("Simple setup", null,
-            "Just the Nearside app, paired with a code. Quick to set up, with fewer features.", true);
+            "The Nearside app on its own, paired with a code. Quick to set up, with fewer features.", true);
         var row = new Grid { ColumnSpacing = 12 };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

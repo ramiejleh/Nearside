@@ -13,9 +13,9 @@ struct SetupPathChoice: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
                 option(simple: false, title: "Full setup", badge: "Recommended",
-                       text: "Uses Wireless debugging. Safe and secure, with a few more steps to set up.")
+                       text: "Uses Wireless debugging, which only accepts computers you pair. A few more steps to set up.")
                 option(simple: true, title: "Simple setup", badge: nil,
-                       text: "Just the Nearside app, paired with a code. Quick to set up, with fewer features.")
+                       text: "The Nearside app on its own, paired with a code. Quick to set up, with fewer features.")
             }
             Text("Wireless debugging only accepts computers you pair, and everything stays encrypted on your Wi-Fi. You can switch setups later in Settings.")
                 .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

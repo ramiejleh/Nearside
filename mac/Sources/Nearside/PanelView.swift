@@ -13,6 +13,8 @@ struct PanelView: View {
     var openPhotos: () -> Void = {}
     var openFiles: () -> Void = {}
     var openCalls: () -> Void = {}
+    /// Settings, in its own window.
+    var openSettings: () -> Void = {}
     /// Moves from the simple setup to Wireless debugging, and opens its setup.
     var getMoreFeatures: () -> Void = {}
     /// Pairs for the simple setup (moving down without a pairing for it yet).
@@ -21,7 +23,6 @@ struct PanelView: View {
     @State private var locked: String?
     /// Phone clips that were unseen when the panel opened; they keep their "New" tag while open.
     @State private var highlighted: Set<UUID> = []
-    @State private var showingSettings = false
     @State private var dropTargeted = false
     @AppStorage("Panel.tab", store: PanelView.tabStore) private var tab = PanelTab.notifications.rawValue
     /// Pictures (NEARSIDE_TEST_DEMO) keep their tab apart, so taking them never changes yours.
@@ -32,12 +33,7 @@ struct PanelView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            if showingSettings {
-                SettingsView(engine: engine, onDone: { showingSettings = false }, openSetup: openSetup,
-                             getMoreFeatures: getMoreFeatures, pairSimple: pairSimple)
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
-            } else {
-                Group {
+            Group {
                     switch engine.state {
                     case .needsSetup:
                         SetupPrompt(openSetup: openSetup)
@@ -69,18 +65,15 @@ struct PanelView: View {
                                 }
                             case (true, false): PanelNotifications(engine: engine)
                             case (false, true): HistoryView(engine: engine, highlighted: highlighted)
-                            case (false, false): AllOff { showingSettings = true }
+                            case (false, false): AllOff(openSettings: openSettings)
                             }
                         } else {
                             // Nothing of the phone's while it's away: only how to get it back.
                             PhoneAway(engine: engine, openSetup: openSetup)
                         }
                     }
-                }
-                .transition(.move(edge: .leading).combined(with: .opacity))
             }
         }
-        .animation(.snappy(duration: 0.25), value: showingSettings)
         .animation(.snappy(duration: 0.25), value: engine.transfers.count)
         // Drop files anywhere on the panel to send them to the phone.
         .onDrop(of: [.fileURL], isTargeted: $dropTargeted) { providers in
@@ -120,28 +113,25 @@ struct PanelView: View {
                 let connected = engine.state == .connected
                 if connected {
                 // Only icons (each says what it is when hovered), so every one fits.
-                HeaderButton(title: "", symbol: "apps.iphone", enabled: connected && !showingSettings,
+                HeaderButton(title: "", symbol: "apps.iphone", enabled: connected,
                              locked: !engine.isAvailable(.phoneApps),
                              help: "Open a phone app on your Mac") {
                     if engine.isAvailable(.phoneApps) { openApps() } else { locked = "Phone apps in windows" }
                 }
                 if engine.textMessages {
-                    HeaderButton(title: "", symbol: "message", enabled: !showingSettings,
-                                 help: "Text messages", action: openMessages)
+                    HeaderButton(title: "", symbol: "message", help: "Text messages", action: openMessages)
                 }
-                HeaderButton(title: "", symbol: "phone", enabled: !showingSettings,
-                             help: "Call a contact or a number from your \(engine.phoneName)", action: openCalls)
-                HeaderButton(title: "", symbol: "folder", enabled: !showingSettings,
+                HeaderButton(title: "", symbol: "phone", help: "Call a contact or a number from your \(engine.phoneName)", action: openCalls)
+                HeaderButton(title: "", symbol: "folder",
                              locked: !engine.isAvailable(.files),
                              help: "Your \(engine.phoneName)'s Download and Documents folders") {
                     if engine.isAvailable(.files) { openFiles() } else { locked = "Browsing the phone's files" }
                 }
-                HeaderButton(title: "", symbol: "paperplane", enabled: connected && !showingSettings,
+                HeaderButton(title: "", symbol: "paperplane", enabled: connected,
                              help: "Send files to your \(engine.phoneName) (or drop them here)", action: chooseFiles)
                 }
                 // Only the icon while connected, as the others; alone (not connected), with its name.
-                HeaderButton(title: connected ? "" : "Settings", symbol: showingSettings ? "xmark" : "gearshape", selected: showingSettings,
-                             help: showingSettings ? "Close settings" : "Settings") { showingSettings.toggle() }
+                HeaderButton(title: connected ? "" : "Settings", symbol: "gearshape", help: "Settings", action: openSettings)
                     .keyboardShortcut(",", modifiers: .command)
             }
         }

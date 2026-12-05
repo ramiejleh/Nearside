@@ -377,7 +377,7 @@ private struct Keypad: View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Calling needs Wireless debugging", systemImage: "lock.fill")
                 .font(.system(size: 12.5, weight: .semibold))
-            Text("The simple setup shows your contacts and recent calls. To call from this Mac, with the sound here, get more features. Your phone stays paired.")
+            Text("The simple setup shows your contacts and recent calls. Calling from this Mac, with the sound here, needs the full setup. Your phone stays paired.")
                 .font(.system(size: 11.5))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

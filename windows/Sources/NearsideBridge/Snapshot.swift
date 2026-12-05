@@ -77,6 +77,7 @@ enum Snapshot {
         s["hasDirectPairing"] = engine.hasDirectPairing
         // Setup's list of what each setup can do (the same on the Mac).
         s["setupFeatures"] = SetupFeature.all(computer: "this PC").map { ["name": $0.name, "simple": $0.simple] }
+        s["guides"] = Guide.all.map { ["title": $0.title, "summary": $0.summary, "url": $0.url.absoluteString] }
         if let hidden = engine.clipboardToastHidden { s["clipboardToastHidden"] = hidden }
         if let status = engine.phoneStatus {
             var p: [String: Any] = ["battery": status.battery, "charging": status.charging, "wifi": status.wifi]

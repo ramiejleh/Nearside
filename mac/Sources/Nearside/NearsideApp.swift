@@ -40,6 +40,8 @@ enum NearsideMain {
             item("About \(Flavor.appName)", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
         ] + (Updates.available ? [item("Check for Updates…", #selector(AppDelegate.checkForUpdates(_:)))] : []) + [
             .separator(),
+            item("Settings…", #selector(AppDelegate.showSettings(_:)), ","),
+            .separator(),
             item("Hide \(Flavor.appName)", #selector(NSApplication.hide(_:)), "h"),
             item("Hide Others", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
             item("Show All", #selector(NSApplication.unhideAllApplications(_:))),
@@ -131,6 +133,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func showPhoneWindow(_ sender: Any?) { statusItem?.phoneApps.openPhoneWindow() }
 
     @objc func checkForUpdates(_ sender: Any?) { Updates.checkNow() }
+
+    @objc func showSettings(_ sender: Any?) { statusItem?.showSettings() }
 
     /// View → Show Statistics: the readout over every phone window (a menu checkmark when on).
     @objc func toggleStatistics(_ sender: Any?) {
@@ -339,6 +343,22 @@ final class StatusItemController: NSObject {
     private var shelf: DropShelfController?
     private lazy var messagesWindow = MessagesWindowController(engine: engine)
     private lazy var callsWindow = CallsWindowController(engine: engine)
+    private lazy var settingsWindow: SettingsWindowController = {
+        let controller = SettingsWindowController(engine: engine)
+        controller.openSetup = { [weak self] in self?.setupWindow.show() }
+        controller.getMoreFeatures = { [weak self] in
+            self?.engine.useWirelessDebugging()
+            self?.setupWindow.show(from: .phone)
+        }
+        controller.pairSimple = { [weak self] in self?.setupWindow.show(from: .simplePair) }
+        return controller
+    }()
+
+    /// Settings, in its own window (the panel's gear, ⌘, and the app menu).
+    func showSettings() {
+        popover.performClose(nil)
+        settingsWindow.show()
+    }
     private lazy var photosWindow = PhotosWindowController(engine: engine)
     private lazy var filesWindow = FilesWindowController(engine: engine)
     private lazy var setupWindow = SetupWindowController(engine: engine)
@@ -374,6 +394,8 @@ final class StatusItemController: NSObject {
         }, openCalls: { [weak self] in
             self?.popover.performClose(nil)
             self?.callsWindow.show()
+        }, openSettings: { [weak self] in
+            self?.showSettings()
         }, getMoreFeatures: { [weak self] in
             self?.popover.performClose(nil)
             self?.engine.useWirelessDebugging()

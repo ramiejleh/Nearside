@@ -25,7 +25,7 @@ class PairActivity : Activity() {
         }
         AlertDialog.Builder(this)
             .setTitle("Pair with ${pending.name}?")
-            .setMessage("${pending.name} will connect to this phone over your Wi-Fi to show your notifications, texts and calls. Only pair a computer you just scanned the code from.")
+            .setMessage("${pending.name} will connect to this phone over your Wi-Fi to show your notifications, texts and calls. Pair only if you scanned the code on your own computer a moment ago.")
             .setPositiveButton("Pair") { _, _ ->
                 PendingPairing.current = pending
                 DirectServer.start(this)

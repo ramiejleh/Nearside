@@ -97,3 +97,18 @@ import Testing
         #expect(features.allSatisfy { !$0.requires.contains(.shell) })
     }
 }
+
+@Suite struct GuidesTests {
+    /// Every guide the apps list is a section of the website's guides page, and the phone app
+    /// lists the same ones.
+    @Test func guidesExistOnThePageAndInThePhoneApp() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let page = try String(contentsOf: root.appendingPathComponent("site/guides/index.html"), encoding: .utf8)
+        let phone = try String(contentsOf: root.appendingPathComponent("android/app/src/main/java/dev/nearside/Guides.kt"), encoding: .utf8)
+        for guide in Guide.all {
+            #expect(page.contains("id=\"\(guide.id)\""), "\(guide.id) isn't on the page")
+            #expect(phone.contains("\"\(guide.id)\""), "\(guide.id) isn't in the phone app")
+        }
+    }
+}
