@@ -194,10 +194,13 @@ public final class SyncEngine {
         history = ClipHistory(items: clips, limit: history.limit)
         unseenIDs = Set(clips.prefix(1).map(\.id))
         self.photos.showDemo(photos)
+        phoneBook.showDemo()
     }
 
     /// SMS for the Messages window.
     public let messages = MessagesStore()
+    /// Contacts and recent calls for the Calls window.
+    public let phoneBook = PhoneBook()
 
     /// The phone's newest photos and screenshots (the panel's strip).
     public let photos = RecentPhotos()
@@ -593,7 +596,7 @@ public final class SyncEngine {
         pasteboard.start()
         checkAwaySoon() // not reached within a minute of starting: away
 
-        for feature: Feature in [photos, library, messages, calls, media, files, statusFeature] { registry.register(feature) }
+        for feature: Feature in [photos, library, messages, phoneBook, calls, media, files, statusFeature] { registry.register(feature) }
         // Features whose state is still the engine's.
         let engineFeatures: [(FeatureID, Set<String>)] = [
             (.notifications, ["notif", "notif-active", "notif-removed"]),
@@ -633,6 +636,13 @@ public final class SyncEngine {
             guard let self else { return }
             guard self.state == .connected else { return MessageTrace.dropped(message, "not connected") }
             guard self.textMessages else { return MessageTrace.dropped(message, "text messages are off") }
+            self.channel.send(message)
+        }
+        phoneBook.transport = { [weak self] message in
+            guard let self else { return }
+            guard self.state == .connected else { return MessageTrace.dropped(message, "not connected") }
+            self.phoneBook.needsNewerPhoneApp = !self.registry.isSupported(.dialer)
+            guard !self.phoneBook.needsNewerPhoneApp else { return MessageTrace.dropped(message, "the phone app doesn't have dialer") }
             self.channel.send(message)
         }
         notifications.onDismiss = { [weak self] key in

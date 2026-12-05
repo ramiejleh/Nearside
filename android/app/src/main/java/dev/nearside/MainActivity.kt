@@ -274,8 +274,9 @@ class MainActivity : Activity() {
         // Photos need Android 13's photo permission (as with Wireless debugging; see PhotoFeed).
         if (Build.VERSION.SDK_INT >= 33) permissionRow("Photos", listOf(Manifest.permission.READ_MEDIA_IMAGES),
             "Your photos and screenshots show on your $computer.", "Allow photos to see them on your $computer.")
-        permissionRow("Calls", listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.CALL_PHONE),
-            "Call numbers from your $computer.", "Allow phone calls to call from your $computer.")
+        permissionRow("Calls", listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.CALL_PHONE,
+            Manifest.permission.READ_CALL_LOG, Manifest.permission.READ_CONTACTS),
+            "Call contacts and see recent calls on your $computer.", "Allow phone, call log and contacts to call from your $computer.")
         if (Build.VERSION.SDK_INT >= 33) permissionRow("Alerts on this phone", listOf(Manifest.permission.POST_NOTIFICATIONS),
             "Files from your $computer show here when they arrive.", "Allow notifications to hear when files arrive.")
         row("Runs in the background", battery,

@@ -243,9 +243,12 @@ public enum Adb {
         shell(serial, "pm grant \(appPackage) android.permission.POST_NOTIFICATIONS").ok
     }
 
-    /// Lets the phone app read the network type (5G, LTE) for the Mac's phone status.
+    /// Lets the phone app read the network type (5G, LTE) for the Mac's phone status, and
+    /// contacts and recent calls for the Calls window.
     static func grantPhoneStatus(_ serial: String) -> Bool {
-        shell(serial, "pm grant \(appPackage) android.permission.READ_PHONE_STATE").ok
+        ["READ_PHONE_STATE", "READ_CONTACTS", "READ_CALL_LOG"]
+            .map { "pm grant \(appPackage) android.permission.\($0)" }
+            .allSatisfy { shell(serial, $0).ok }
     }
 
     /// Grants or revokes the phone app's access to photos (for the panel's recent photos).
@@ -253,10 +256,11 @@ public enum Adb {
         shell(serial, "pm \(allowed ? "grant" : "revoke") \(appPackage) android.permission.READ_MEDIA_IMAGES").ok
     }
 
-    /// Grants or revokes reading/sending SMS and reading contacts (for names in Messages).
+    /// Grants or revokes reading/sending SMS. Contacts (names in Messages) stay: the Calls window
+    /// needs them too (grantPhoneStatus).
     static func setSmsAccess(_ serial: String, allowed: Bool) -> Bool {
         let verb = allowed ? "grant" : "revoke"
-        var commands = ["READ_SMS", "SEND_SMS", "READ_CONTACTS"].map { "pm \(verb) \(appPackage) android.permission.\($0)" }
+        var commands = ["READ_SMS", "SEND_SMS"].map { "pm \(verb) \(appPackage) android.permission.\($0)" }
         // Without this app-op Android silently ignores our writes (marking texts read).
         commands.append("appops set \(appPackage) WRITE_SMS \(allowed ? "allow" : "default")")
         return shell(serial, commands.joined(separator: "; ")).ok

@@ -11,7 +11,7 @@ public enum Capability: String, Hashable, Sendable, CaseIterable {
 /// Every feature, and what it needs from the connection. The list the docs and website show
 /// (docs/features.json) is checked against this one.
 public enum FeatureID: String, CaseIterable, Sendable {
-    case notifications, clipboard, messages, calls, callAudio, nowPlaying, recentPhotos, photoLibrary,
+    case notifications, clipboard, messages, calls, dialer, callAudio, nowPlaying, recentPhotos, photoLibrary,
          files, transfers, sharedText, phoneStatus, screenshots, phoneApps, webcam
 
     /// What it needs to work at all.

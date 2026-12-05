@@ -35,6 +35,7 @@ public partial class App : Application
         panel.SettingsRequested += OpenSettings;
         panel.PhoneRequested += OpenLauncher;
         panel.MessagesRequested += OpenMessages;
+        panel.CallsRequested += OpenCalls;
         panel.PhotosRequested += OpenPhotos;
         panel.FilesRequested += OpenFiles;
         tray = new TrayIcon(onSelect: TogglePanel, onSettings: OpenSettings, onQuit: Quit) { OnHotKey = OpenLauncher };
@@ -218,6 +219,18 @@ public partial class App : Application
             messages.Closed += (_, _) => messages = null;
         }
         messages.ShowCentered();
+    }
+
+    private CallsWindow? calls;
+
+    private void OpenCalls()
+    {
+        if (calls == null)
+        {
+            calls = new CallsWindow();
+            calls.Closed += (_, _) => calls = null;
+        }
+        calls.ShowCentered();
     }
 
     private PhotosWindow? photos;

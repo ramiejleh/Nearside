@@ -159,7 +159,7 @@ private struct ThreadRow: View {
     }
 }
 
-private struct Avatar: View {
+struct Avatar: View {
     let title: String
     let isNumber: Bool
     var isGroup = false

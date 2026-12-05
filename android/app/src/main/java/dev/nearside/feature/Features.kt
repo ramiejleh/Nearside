@@ -66,13 +66,13 @@ fun background(name: String, threads: Int = 1): ExecutorService =
 object Protocol {
     const val VERSION = 1
     val features = listOf(
-        "notifications", "clipboard", "messages", "calls", "callAudio", "nowPlaying", "recentPhotos", "photoLibrary",
+        "notifications", "clipboard", "messages", "calls", "dialer", "callAudio", "nowPlaying", "recentPhotos", "photoLibrary",
         "files", "transfers", "sharedText", "phoneStatus", "screenshots", "phoneApps", "webcam",
     )
 
     /** What works over the direct link so far (the setup without Wireless debugging). */
     val direct = listOf(
-        "notifications", "clipboard", "messages", "calls", "nowPlaying", "recentPhotos", "photoLibrary",
+        "notifications", "clipboard", "messages", "calls", "dialer", "nowPlaying", "recentPhotos", "photoLibrary",
         "transfers", "sharedText", "phoneStatus", "screenshots",
     )
 }

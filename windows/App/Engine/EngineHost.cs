@@ -152,13 +152,14 @@ public static unsafe class EngineHost
             "library" => current with { Library = part.Library },
             "files" => current with { Files = part.Files },
             "messages" => current with { Messages = part.Messages },
+            "phonebook" => current with { PhoneBook = part.PhoneBook },
             // "core": everything else, so take it whole and keep the other slices' parts.
             _ => part with
             {
                 History = current.History, Unseen = current.Unseen, Notifications = current.Notifications,
                 MutedApps = current.MutedApps, NotifyingApps = current.NotifyingApps, Calls = current.Calls,
                 Media = current.Media, Photos = current.Photos, Library = current.Library, Files = current.Files,
-                Messages = current.Messages,
+                Messages = current.Messages, PhoneBook = current.PhoneBook,
             },
         };
     }

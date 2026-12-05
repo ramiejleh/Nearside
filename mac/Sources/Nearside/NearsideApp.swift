@@ -186,6 +186,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let (root, size): (AnyView, NSSize) = switch which {
         case "settings": (AnyView(SettingsView(engine: engine, onDone: {}, openSetup: {})), NSSize(width: 380, height: 540))
         case "messages": (AnyView(MessagesView(engine: engine)), NSSize(width: 820, height: 560))
+        case "calls": (AnyView(CallsView(engine: engine)), NSSize(width: 640, height: 500))
         case "call": (AnyView(VStack(spacing: 20) {
             RingingCard(engine: engine, key: "demo", onResize: {})
             InCallCard(engine: engine, key: "demo2")
@@ -329,6 +330,7 @@ final class StatusItemController: NSObject {
     private let popover = NSPopover()
     private var shelf: DropShelfController?
     private lazy var messagesWindow = MessagesWindowController(engine: engine)
+    private lazy var callsWindow = CallsWindowController(engine: engine)
     private lazy var photosWindow = PhotosWindowController(engine: engine)
     private lazy var filesWindow = FilesWindowController(engine: engine)
     private lazy var setupWindow = SetupWindowController(engine: engine)
@@ -361,6 +363,9 @@ final class StatusItemController: NSObject {
         }, openFiles: { [weak self] in
             self?.popover.performClose(nil)
             self?.filesWindow.show()
+        }, openCalls: { [weak self] in
+            self?.popover.performClose(nil)
+            self?.callsWindow.show()
         }, getMoreFeatures: { [weak self] in
             self?.popover.performClose(nil)
             self?.engine.useWirelessDebugging()

@@ -12,6 +12,7 @@ struct PanelView: View {
     let openApp: (String) -> Void
     var openPhotos: () -> Void = {}
     var openFiles: () -> Void = {}
+    var openCalls: () -> Void = {}
     /// Moves from the simple setup to Wireless debugging, and opens its setup.
     var getMoreFeatures: () -> Void = {}
     /// Pairs for the simple setup (moving down without a pairing for it yet).
@@ -127,6 +128,8 @@ struct PanelView: View {
                     HeaderButton(title: "Messages", symbol: "message", enabled: !showingSettings,
                                  help: "Text messages", action: openMessages)
                 }
+                HeaderButton(title: "Calls", symbol: "phone", enabled: !showingSettings,
+                             help: "Call a contact or a number from your \(engine.phoneName)", action: openCalls)
                 HeaderButton(title: "Files", symbol: "folder", enabled: !showingSettings,
                              locked: !engine.isAvailable(.files),
                              help: "Your \(engine.phoneName)'s Download and Documents folders") {

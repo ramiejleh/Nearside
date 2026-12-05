@@ -17,6 +17,7 @@ enum Snapshot {
         ("library", library),
         ("files", files),
         ("messages", { e in e.messages.isOpen ? ["messages": messages(e.messages)] : [:] }),
+        ("phonebook", { e in e.phoneBook.isOpen ? ["phoneBook": phoneBook(e.phoneBook)] : [:] }),
     ]
 
     /// All of it (at start).
@@ -176,6 +177,28 @@ enum Snapshot {
                 return message
             }
         }
+        return o
+    }
+
+    /// The Calls window's lists (only while it's open): contacts starred first, and recent calls
+    /// with a contact's name where the phone had none.
+    static func phoneBook(_ book: PhoneBook) -> [String: Any] {
+        var o: [String: Any] = [
+            "contactsLoaded": book.contactsLoaded, "recentsLoaded": book.recentsLoaded,
+            "needsNewerPhoneApp": book.needsNewerPhoneApp,
+            "contacts": book.search("").map { c -> [String: Any] in
+                ["name": c.name, "starred": c.starred, "numbers": c.numbers.map { ["number": $0.number, "label": $0.label] }]
+            },
+            "recents": book.recents.map { r -> [String: Any] in
+                var call: [String: Any] = ["number": r.number, "date": millis(r.date), "duration": r.duration, "kind": r.kind.rawValue,
+                                           "count": r.count, "dialable": PhoneCalls.dialable(r.number) != nil]
+                if let name = r.name ?? book.name(for: r.number) { call["name"] = name }
+                return call
+            },
+        ]
+        if let p = book.contactsProblem { o["contactsProblem"] = p }
+        if let p = book.recentsProblem { o["recentsProblem"] = p }
+        if let p = book.callProblem { o["callProblem"] = p }
         return o
     }
 

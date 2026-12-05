@@ -13,6 +13,7 @@ public struct SetupFeature: Sendable, Hashable, Identifiable {
             .init(name: "Notifications, with replies", simple: true),
             .init(name: "Text messages", simple: true),
             .init(name: "Answer, decline and place calls", simple: true),
+            .init(name: "Contacts, recent calls and a keypad", simple: true),
             .init(name: "Now playing and media controls", simple: true),
             .init(name: "Photos and screenshots", simple: true),
             .init(name: "Send files both ways", simple: true),

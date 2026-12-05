@@ -4,6 +4,7 @@ import android.content.Context
 import dev.nearside.Desktop
 import dev.nearside.FileNotifications
 import dev.nearside.NotificationMirror
+import dev.nearside.PhoneBook
 import dev.nearside.PhoneStatus
 import dev.nearside.PhotoFeed
 import dev.nearside.SmsBridge
@@ -19,7 +20,7 @@ object AppFeatures {
     /** Once per process, however many links ask. */
     fun registerAll() = registered
 
-    private val registered by lazy { Features.register(Link, Notifications, Calls, Messages, Photos, Files, PhoneApps, Status,
+    private val registered by lazy { Features.register(Link, Notifications, Calls, Dialer, Messages, Photos, Files, PhoneApps, Status,
         DirectFeatures.Clipboard, DirectFeatures.NowPlaying) }
 
     private fun JSONObject.strings(name: String): List<String> =
@@ -68,6 +69,13 @@ object AppFeatures {
                 "call-place" -> DirectFeatures.placeCall(context, msg) // direct link only; the helper places it otherwise
             }
         }
+    }
+
+    /** The computer's Calls window: contacts and recent calls (placing one is Calls' "call-place"). */
+    object Dialer : PhoneFeature {
+        override val id = "dialer"
+        override val types = setOf("phonebook-contacts", "phonebook-calls")
+        override fun handle(context: Context, msg: JSONObject) = PhoneBook.handle(context, msg)
     }
 
     object Messages : PhoneFeature {

@@ -25,6 +25,7 @@ public sealed partial class PanelWindow : Window
     public event Action? SettingsRequested;
     public event Action? PhoneRequested;
     public event Action? MessagesRequested;
+    public event Action? CallsRequested;
     public event Action? PhotosRequested;
     public event Action? FilesRequested;
     public bool IsShown { get; private set; }
@@ -194,7 +195,7 @@ public sealed partial class PanelWindow : Window
         // Not connected: only Settings (full width). Messages only while text messages are on
         // (Settings → Features). The buttons shown share the row equally.
         var connectedOnly = s.Connected ? Visibility.Visible : Visibility.Collapsed;
-        SendFilesButton.Visibility = PhoneButton.Visibility = FilesButton.Visibility = connectedOnly;
+        SendFilesButton.Visibility = PhoneButton.Visibility = FilesButton.Visibility = CallsButton.Visibility = connectedOnly;
         MessagesButton.Visibility = s.Connected && s.Settings.TextMessages ? Visibility.Visible : Visibility.Collapsed;
         // Not in the simple setup: a lock, and a click says why.
         PhoneIcon.Glyph = s.Locked.Contains("phoneApps") ? "\uE72E" : "\uED35";
@@ -206,18 +207,18 @@ public sealed partial class PanelWindow : Window
         var alone = !s.Connected;
         SettingsLabel.Visibility = alone ? Visibility.Visible : Visibility.Collapsed;
         SettingsContent.Width = alone ? 72 : double.NaN;
-        ButtonRow.ColumnDefinitions[4].Width = alone ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
+        ButtonRow.ColumnDefinitions[5].Width = alone ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
         SettingsButton.MinWidth = alone ? 0 : 36;
         ToolTipService.SetToolTip(SettingsButton, "Settings");
-        var row = new FrameworkElement[] { PhoneButton, MessagesButton, FilesButton, SendFilesButton }
+        var row = new FrameworkElement[] { PhoneButton, MessagesButton, CallsButton, FilesButton, SendFilesButton }
             .Where(b => b.Visibility == Visibility.Visible).ToList();
         for (var i = 0; i < row.Count; i++)
         {
             Grid.SetColumn(row[i], i);
-            Grid.SetColumnSpan(row[i], i == row.Count - 1 ? 4 - i : 1);
+            Grid.SetColumnSpan(row[i], i == row.Count - 1 ? 5 - i : 1);
         }
-        Grid.SetColumn(SettingsButton, alone ? 0 : 4);
-        Grid.SetColumnSpan(SettingsButton, alone ? 5 : 1);
+        Grid.SetColumn(SettingsButton, alone ? 0 : 5);
+        Grid.SetColumnSpan(SettingsButton, alone ? 6 : 1);
 
         SetupPrompt.Visibility = s.NeedsSetup ? Visibility.Visible : Visibility.Collapsed;
         Main.Visibility = s.NeedsSetup ? Visibility.Collapsed : Visibility.Visible;
@@ -538,6 +539,12 @@ public sealed partial class PanelWindow : Window
     {
         HidePanel();
         MessagesRequested?.Invoke();
+    }
+
+    private void OnCalls(object sender, RoutedEventArgs e)
+    {
+        HidePanel();
+        CallsRequested?.Invoke();
     }
 
     private async void OnFiles(object sender, RoutedEventArgs e)

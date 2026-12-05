@@ -72,6 +72,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Button x:Name="PhoneButton" HorizontalAlignment="Stretch" Click="OnPhone"
                         ToolTipService.ToolTip="Open a phone app on this PC" Padding="4,7">
@@ -93,7 +94,17 @@
                     </StackPanel></Grid>
                     </Viewbox>
                 </Button>
-                <Button x:Name="FilesButton" Grid.Column="2" HorizontalAlignment="Stretch" Click="OnFiles"
+                <Button x:Name="CallsButton" Grid.Column="2" HorizontalAlignment="Stretch" Click="OnCalls"
+                        ToolTipService.ToolTip="Call a contact or a number from your phone" Padding="4,7">
+                    <Viewbox StretchDirection="DownOnly">
+                    <!-- One width for every button, so all are scaled alike (same height). -->
+                    <Grid Width="72"><StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                        <FontIcon Glyph="&#xE717;" FontSize="13" />
+                        <TextBlock Text="Calls" FontSize="12" />
+                    </StackPanel></Grid>
+                    </Viewbox>
+                </Button>
+                <Button x:Name="FilesButton" Grid.Column="3" HorizontalAlignment="Stretch" Click="OnFiles"
                         ToolTipService.ToolTip="Your phone's Download and Documents folders" Padding="4,7">
                     <Viewbox StretchDirection="DownOnly">
                     <!-- One width for every button, so all are scaled alike (same height). -->
@@ -103,7 +114,7 @@
                     </StackPanel></Grid>
                     </Viewbox>
                 </Button>
-                <Button x:Name="SendFilesButton" Grid.Column="3" HorizontalAlignment="Stretch" Click="OnSendFiles"
+                <Button x:Name="SendFilesButton" Grid.Column="4" HorizontalAlignment="Stretch" Click="OnSendFiles"
                         ToolTipService.ToolTip="Send files to your phone (or drop them here)" Padding="4,7">
                     <Viewbox StretchDirection="DownOnly">
                     <!-- One width for every button, so all are scaled alike (same height). -->
@@ -113,7 +124,7 @@
                     </StackPanel></Grid>
                     </Viewbox>
                 </Button>
-                <Button x:Name="SettingsButton" Grid.Column="4" HorizontalAlignment="Stretch" Click="OnSettings" Padding="6,7">
+                <Button x:Name="SettingsButton" Grid.Column="5" HorizontalAlignment="Stretch" Click="OnSettings" Padding="6,7">
                     <Viewbox StretchDirection="DownOnly">
                     <!-- One width for every button, so all are scaled alike (same height). -->
                     <Grid x:Name="SettingsContent" Width="72"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">

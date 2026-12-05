@@ -64,6 +64,8 @@ public sealed record Snapshot
     public FilesView? Files { get; init; }
     /// Only while the Messages window is open.
     public MessagesView? Messages { get; init; }
+    /// Only while the Calls window is open.
+    public PhoneBookView? PhoneBook { get; init; }
 
     public bool Connected => State == "connected";
     public bool NeedsSetup => State == "needsSetup";
@@ -174,6 +176,35 @@ public sealed record PhoneCall
     public long? Since { get; init; }
     public string? Number { get; init; }
     public string? Photo { get; init; }
+}
+
+/// The Calls window's contacts (starred first) and recent calls.
+public sealed record PhoneBookView
+{
+    public bool ContactsLoaded { get; init; }
+    public bool RecentsLoaded { get; init; }
+    public bool NeedsNewerPhoneApp { get; init; }
+    public List<Contact> Contacts { get; init; } = [];
+    public List<RecentCall> Recents { get; init; } = [];
+    public string? ContactsProblem { get; init; }
+    public string? RecentsProblem { get; init; }
+    public string? CallProblem { get; init; }
+}
+
+public sealed record Contact
+{
+    public string Name { get; init; } = "";
+    public bool Starred { get; init; }
+    public List<ContactNumber> Numbers { get; init; } = [];
+}
+
+public sealed record ContactNumber(string Number, string Label);
+
+/// Kind: incoming, outgoing, missed, rejected, blocked or voicemail. Count: calls in a row shown as one.
+public sealed record RecentCall(string Number, string? Name, long Date, int Duration, string Kind, int Count, bool Dialable)
+{
+    public DateTimeOffset When => DateTimeOffset.FromUnixTimeMilliseconds(Date);
+    public string Title => Name ?? (Number.Length == 0 ? "Unknown caller" : Number);
 }
 
 public sealed record MessagesView

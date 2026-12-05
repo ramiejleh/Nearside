@@ -85,14 +85,20 @@ object DirectFeatures {
         }
     }
 
-    /** Calling a number from a computer; needs the phone permission (asked in the setup). */
+    /**
+     * Calling a number from a computer; needs the phone permission (asked in the setup). When it
+     * can't, the computer hears why: {"t":"call-place-failed","reason":"permission"|"failed"}.
+     */
     fun placeCall(context: Context, msg: JSONObject) {
         val number = dev.nearside.helper.Calls.dialable(msg.optString("number")) ?: return
+        fun failed(reason: String) {
+            dev.nearside.Trace.note("call-place failed: $reason")
+            dev.nearside.link.HelperConnection.reply(msg, JSONObject().put("t", "call-place-failed").put("reason", reason))
+        }
         if (context.checkSelfPermission(android.Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
-            Log.i(TAG, "direct: placing a call needs the phone permission")
-            return
+            return failed("permission")
         }
         runCatching { context.getSystemService(TelecomManager::class.java).placeCall(Uri.fromParts("tel", number, null), Bundle()) }
-            .onFailure { Log.i(TAG, "direct: placing a call failed: $it") }
+            .onFailure { Log.i(TAG, "direct: placing a call failed: $it"); failed("failed") }
     }
 }
