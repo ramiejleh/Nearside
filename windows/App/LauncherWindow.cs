@@ -16,12 +16,32 @@ public sealed class LauncherWindow : Window
 {
     public sealed record AppEntry(string Id, string? Package, string? Activity, string Label, long LastUsed);
 
-    /// A section of the grid: its heading (none for search results) and apps.
-    private sealed class Section(string title, IEnumerable<AppEntry> apps) : List<AppEntry>(apps)
+    /// A section of the grid: its heading (none for search results) and apps. Observable, so a
+    /// fresh list from the phone changes only the tiles that differ instead of redrawing them all.
+    private sealed class Section(string title) : System.Collections.ObjectModel.ObservableCollection<AppEntry>
     {
         public string Title { get; } = title;
         /// What the heading shows: the grid puts the section itself in it.
         public override string ToString() => Title;
+
+        /// Makes it hold `wanted`, in order, with the fewest moves, inserts and removals.
+        public void Sync(IReadOnlyList<AppEntry> wanted)
+        {
+            for (var i = 0; i < wanted.Count; i++)
+            {
+                var app = wanted[i];
+                if (i < Count && this[i].Id == app.Id)
+                {
+                    // The same app: replaced only if what its tile shows changed (not its last use).
+                    if (this[i].Label != app.Label || this[i].Package != app.Package) this[i] = app;
+                    continue;
+                }
+                var at = -1;
+                for (var j = i + 1; j < Count; j++) if (this[j].Id == app.Id) { at = j; break; }
+                if (at >= 0) Move(at, i); else Insert(i, app);
+            }
+            while (Count > wanted.Count) RemoveAt(Count - 1);
+        }
     }
 
     private const int Columns = 6;
@@ -41,7 +61,10 @@ public sealed class LauncherWindow : Window
     /// Secondary text on the graphite background (the app's light-theme brushes would be dark here).
     private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush SoftText = new(Windows.UI.Color.FromArgb(0xFF, 0x9E, 0x9E, 0xA6));
     private List<AppEntry> shown = [];
-    private string shownKey = "";
+    /// The sections shown: Recents and All apps, or search results. Built again only when that
+    /// changes (typing a search, or clearing it); otherwise kept in step tile by tile.
+    private System.Collections.ObjectModel.ObservableCollection<Section>? sections;
+    private bool searching;
 
     public LauncherWindow()
     {
@@ -172,27 +195,33 @@ public sealed class LauncherWindow : Window
     private void Filter()
     {
         var query = search.Text.Trim();
-        List<Section> sections;
+        List<IReadOnlyList<AppEntry>> wanted;
         if (query.Length == 0)
         {
             // One row of Recents: the phone screen, then the apps used last. Then every app.
             var phone = new AppEntry("phone", null, null, "Phone screen", long.MaxValue);
             var recents = Apps.Where(a => a.LastUsed > 0).OrderByDescending(a => a.LastUsed).Take(Columns - 1);
-            sections = [new Section("Recents", recents.Prepend(phone)), new Section("All apps", Apps)];
+            wanted = [recents.Prepend(phone).ToList(), Apps.ToList()];
         }
         else
         {
-            sections = [new Section("", Apps.Where(a => a.Label.Contains(query, StringComparison.CurrentCultureIgnoreCase))
-                .OrderBy(a => !a.Label.StartsWith(query, StringComparison.CurrentCultureIgnoreCase)))];
+            wanted = [Apps.Where(a => a.Label.Contains(query, StringComparison.CurrentCultureIgnoreCase))
+                .OrderBy(a => !a.Label.StartsWith(query, StringComparison.CurrentCultureIgnoreCase)).ToList()];
         }
-        // Only when something changed: rebuilding every tile is what made it flicker.
-        var key = query + "\n" + string.Join("\n", sections.Select(s => s.Title + ":" + string.Join(",", s.Select(a => a.Id))));
-        shown = sections.SelectMany(s => s).ToList();
+        if (sections == null || searching != query.Length > 0)
+        {
+            searching = query.Length > 0;
+            sections = searching ? [new Section("")] : [new Section("Recents"), new Section("All apps")];
+            for (var i = 0; i < sections.Count; i++) sections[i].Sync(wanted[i]);
+            grid.ItemsSource = new Microsoft.UI.Xaml.Data.CollectionViewSource { IsSourceGrouped = true, Source = sections }.View;
+            DispatcherQueue.TryEnqueue(FitColumns);
+        }
+        else
+        {
+            for (var i = 0; i < sections.Count; i++) sections[i].Sync(wanted[i]);
+        }
+        shown = wanted.SelectMany(s => s).ToList();
         if (listed) ShowStatus(shown.Count == 0 ? $"No app called “{query}”" : "", spinning: false);
-        if (key == shownKey) return;
-        shownKey = key;
-        grid.ItemsSource = new Microsoft.UI.Xaml.Data.CollectionViewSource { IsSourceGrouped = true, Source = sections }.View;
-        DispatcherQueue.TryEnqueue(FitColumns);
     }
 
     private void ShowStatus(string text, bool spinning)
