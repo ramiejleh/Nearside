@@ -132,6 +132,7 @@ whether it worked or not, and it becomes a row there.
 | Phone camera as a webcam, back and front | Tested | Tested | Mac: release builds only (needs Apple signing) |
 | USB cable | Tested | Tested | |
 | Wi-Fi (Wireless debugging) | Tested | Tested | |
+| Simple setup: pairing, and each of its features | Tested | Tested | New in 0.9 |
 | Calls window: contacts, recent calls, calling | Tested | Tested | New in 0.9 |
 | Phone-app windows at 90 or 120 frames a second | Not yet | Not yet | Android 14 or later |
 | Muting notifications, the Notifications tab | Not yet | Not yet | New |
