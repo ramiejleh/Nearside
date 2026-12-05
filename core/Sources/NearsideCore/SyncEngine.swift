@@ -456,7 +456,8 @@ public final class SyncEngine {
             phoneLogWaiter = (id, continuation)
             channel.send(["t": "logs-get"])
             Task { @MainActor [weak self] in
-                try? await Task.sleep(for: .seconds(10))
+                // Android's log takes the phone a while to read (10 s seen right after an update).
+                try? await Task.sleep(for: .seconds(30))
                 if let waiting = self?.phoneLogWaiter, waiting.id == id { self?.phoneLogWaiter = nil; waiting.continuation.resume(returning: nil) }
             }
         }

@@ -119,7 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task { @MainActor in
                 while engine.state != .connected { try? await Task.sleep(for: .milliseconds(300)) }
                 try? await Task.sleep(for: .seconds(3))
-                LogExport.save(engine: engine, to: URL(fileURLWithPath: path))
+                await LogExport.save(engine: engine, to: URL(fileURLWithPath: path))
             }
         }
     }

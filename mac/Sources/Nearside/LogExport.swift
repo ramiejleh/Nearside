@@ -8,7 +8,8 @@ import OSLog
 /// (see Log.swift, MessageTrace.swift and Trace.kt).
 @MainActor
 enum LogExport {
-    static func save(engine: SyncEngine) {
+    /// Returns once the file is written (the phone's part can take a while).
+    static func save(engine: SyncEngine) async {
         let panel = NSSavePanel()
         let stamp = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
         panel.nameFieldStringValue = "Nearside logs \(stamp).txt"
@@ -16,18 +17,16 @@ enum LogExport {
         panel.message = "Nearside's logs from this Mac and the phone, without your messages, notifications or clipboard"
         NSApp.activate()
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        save(engine: engine, to: url)
+        await save(engine: engine, to: url)
     }
 
     /// Writes the report to `url` (also the test hook NEARSIDE_TEST_LOGS, once connected).
-    static func save(engine: SyncEngine, to url: URL) {
+    static func save(engine: SyncEngine, to url: URL) async {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
         let header = engine.diagnosticsSummary(app: "\(Flavor.appName) \(version) (\(build)) for Mac")
-        Task { @MainActor in
-            let phone = await engine.phoneLogs() // up to 10 seconds
-            await write(header + "\n\n== This Mac ==\n", phone, to: url)
-        }
+        let phone = await engine.phoneLogs() // up to 30 seconds
+        await write(header + "\n\n== This Mac ==\n", phone, to: url)
     }
 
     private nonisolated static func write(_ header: String, _ phone: String, to url: URL) async {

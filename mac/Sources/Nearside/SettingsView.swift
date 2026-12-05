@@ -14,6 +14,8 @@ struct SettingsView: View {
 
     @AppStorage("showArrivalToast") private var showArrivalToast = true
     @State private var phoneAppsAuth = AuthGate.mode
+    /// Save Logs is waiting for the phone's part.
+    @State private var savingLogs = false
     @AppStorage(PhoneSpotlight.enabledKey) private var phoneAppsInSpotlight = true
     @AppStorage(PhoneAppLaunchers.enabledKey) private var phoneAppLaunchers = false
     @AppStorage("PhoneApps.motion") private var phoneAppsMotion = "smooth"
@@ -330,7 +332,12 @@ struct SettingsView: View {
                             .onChange(of: automaticUpdates) { _, on in Updates.automaticChecks = on }
                     }
                     LabeledContent {
-                        Button("Save Logs…") { LogExport.save(engine: engine) }.buttonStyle(SecondaryButtonStyle())
+                        Button(savingLogs ? "Saving…" : "Save Logs…") {
+                            savingLogs = true
+                            Task { await LogExport.save(engine: engine); savingLogs = false }
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .disabled(savingLogs)
                     } label: {
                         Text("Logs for a bug report")
                         Text("What Nearside did since it started on this Mac and the phone: connection steps, app and device names. Never your messages, notifications or clipboard. Attach the file to your GitHub issue.")

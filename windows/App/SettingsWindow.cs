@@ -419,7 +419,7 @@ public sealed class SettingsWindow : Window
         }
         var text = header + Environment.NewLine + Environment.NewLine + "== This PC ==" + Environment.NewLine + await Task.Run(Log.ReadAll);
         await Windows.Storage.FileIO.WriteTextAsync(file, text);
-        // The phone's logs come after (up to 10 seconds): the bridge appends them, then says so.
+        // The phone's logs come after (up to 30 seconds): the bridge appends them, then says so.
         var done = new TaskCompletionSource();
         void OnEvent(string name, System.Text.Json.JsonElement e)
         {
@@ -429,7 +429,7 @@ public sealed class SettingsWindow : Window
         try
         {
             EngineHost.Command("appendPhoneLogs", new { path = file.Path });
-            await Task.WhenAny(done.Task, Task.Delay(20_000));
+            await Task.WhenAny(done.Task, Task.Delay(40_000));
         }
         finally { EngineHost.Event -= OnEvent; }
         Log.Info("logs saved for a bug report");
