@@ -368,7 +368,9 @@ its task moved there) and the display is encoded and streamed to the computer.
   dock.
 - **Locked phone:** displays are always-unlocked and keep a wake lock of their own, so apps work
   with the phone locked in a pocket; the computer asks for Touch ID, Windows Hello or your password
-  first.
+  first. The same gate (`AuthGate`, one unlock for all) covers the Messages, Calls, Photos and
+  Files windows, which also work with the phone locked; open windows cover themselves when the
+  computer locks or sleeps.
 
 ### The computer's microphone
 Each window's virtual audio device also injects sound: what apps on that display record comes from

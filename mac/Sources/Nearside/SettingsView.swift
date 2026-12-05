@@ -150,19 +150,23 @@ struct SettingsView: View {
                     .disabled(!engine.mediaControls)
                 }
 
-                Section("Phone apps") {
-                if !engine.isAvailable(.phoneApps) { LockedRow(action: getMoreFeatures) }
-                Group {
+                // Every setup: texts, calls, photos and files show here as phone apps do.
+                Section("Privacy") {
                     Picker(selection: Binding(get: { phoneAppsAuth }, set: { mode in
                         Task { @MainActor in
-                            if await PhoneWindowManager.shared?.changeAuthMode(to: mode) == true { phoneAppsAuth = mode }
+                            if await AuthGate.shared.changeMode(to: mode) { phoneAppsAuth = mode }
                         }
                     })) {
                         ForEach(AuthGate.Mode.allCases, id: \.self) { Text($0.title).tag($0) }
                     } label: {
                         Text("Ask for Touch ID")
-                        Text("Phone apps work while your phone is locked, so your Mac asks before showing them.")
+                        Text("Your texts, calls, photos, files and phone apps work while your phone is locked, so your Mac asks before showing them.")
                     }
+                }
+
+                Section("Phone apps") {
+                if !engine.isAvailable(.phoneApps) { LockedRow(action: getMoreFeatures) }
+                Group {
                     Toggle(isOn: $phoneAppsInSpotlight) {
                         Text("Show in Spotlight")
                         Text("Find your phone's apps in Spotlight and open them here.")

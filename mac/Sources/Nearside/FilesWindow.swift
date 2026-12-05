@@ -15,11 +15,15 @@ final class FilesWindowController: NSObject, NSWindowDelegate {
     }
 
     func show() {
-        let window = window ?? makeWindow()
-        self.window = window
-        engine.files.open()
-        NSApp.activate()
-        window.makeKeyAndOrderFront(nil)
+        // Behind Touch ID, as phone apps are: it all works while the phone is locked.
+        Task { @MainActor in
+            guard await AuthGate.shared.authenticate(opening: window?.isVisible != true, reason: "show your phone's files") else { return }
+            let window = window ?? makeWindow()
+            self.window = window
+            engine.files.open()
+            NSApp.activate()
+            window.makeKeyAndOrderFront(nil)
+        }
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -33,7 +37,7 @@ final class FilesWindowController: NSObject, NSWindowDelegate {
         window.title = "Files"
         window.isReleasedWhenClosed = false
         window.contentMinSize = NSSize(width: 460, height: 320)
-        window.contentView = NSHostingView(rootView: FilesView(engine: engine).tint(Theme.accent))
+        window.contentView = NSHostingView(rootView: FilesView(engine: engine).lockCover("show your phone's files").tint(Theme.accent))
         window.delegate = self
         window.center()
         window.setFrameAutosaveName("Files")

@@ -211,11 +211,17 @@ public partial class App : Application
     private LauncherWindow? launcher;
     private MessagesWindow? messages;
 
-    private void OpenMessages()
+    /// Windows Hello first, as for phone apps: texts, calls, photos and files work while the phone
+    /// is locked. `open`: that window is open already (asked again only after a lock).
+    private static Task<bool> UnlockAsync(string reason, bool open) => AuthGate.AuthenticateAsync(0, opening: !open, reason);
+
+    private async void OpenMessages()
     {
+        if (!await UnlockAsync("Show your texts", messages != null)) return;
         if (messages == null)
         {
             messages = new MessagesWindow();
+            LockCover.Attach(messages, "Show your texts");
             messages.Closed += (_, _) => messages = null;
         }
         messages.ShowCentered();
@@ -223,11 +229,13 @@ public partial class App : Application
 
     private CallsWindow? callsWindow;
 
-    private void OpenCalls()
+    private async void OpenCalls()
     {
+        if (!await UnlockAsync("Show your calls and contacts", callsWindow != null)) return;
         if (callsWindow == null)
         {
             callsWindow = new CallsWindow();
+            LockCover.Attach(callsWindow, "Show your calls and contacts");
             callsWindow.SetupPageRequested += OpenSetupAt;
             callsWindow.Closed += (_, _) => callsWindow = null;
         }
@@ -237,22 +245,26 @@ public partial class App : Application
     private PhotosWindow? photos;
     private FilesWindow? files;
 
-    private void OpenFiles()
+    private async void OpenFiles()
     {
+        if (!await UnlockAsync("Show your phone's files", files != null)) return;
         if (files == null)
         {
             files = new FilesWindow();
+            LockCover.Attach(files, "Show your phone's files");
             files.SettingsRequested += OpenSettings;
             files.Closed += (_, _) => files = null;
         }
         files.ShowCentered();
     }
 
-    private void OpenPhotos()
+    private async void OpenPhotos()
     {
+        if (!await UnlockAsync("Show your photos", photos != null)) return;
         if (photos == null)
         {
             photos = new PhotosWindow();
+            LockCover.Attach(photos, "Show your photos");
             photos.Closed += (_, _) => photos = null;
         }
         photos.ShowCentered();

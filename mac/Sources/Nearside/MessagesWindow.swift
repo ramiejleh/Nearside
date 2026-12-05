@@ -13,11 +13,15 @@ final class MessagesWindowController: NSObject, NSWindowDelegate {
     }
 
     func show() {
-        let window = window ?? makeWindow()
-        self.window = window
-        engine.messages.isOpen = true
-        NSApp.activate()
-        window.makeKeyAndOrderFront(nil)
+        // Behind Touch ID, as phone apps are: it all works while the phone is locked.
+        Task { @MainActor in
+            guard await AuthGate.shared.authenticate(opening: window?.isVisible != true, reason: "show your texts") else { return }
+            let window = window ?? makeWindow()
+            self.window = window
+            engine.messages.isOpen = true
+            NSApp.activate()
+            window.makeKeyAndOrderFront(nil)
+        }
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -35,7 +39,7 @@ final class MessagesWindowController: NSObject, NSWindowDelegate {
         window.title = "Messages"
         window.isReleasedWhenClosed = false
         window.contentMinSize = NSSize(width: 600, height: 380)
-        window.contentView = NSHostingView(rootView: MessagesView(engine: engine).tint(Theme.accent))
+        window.contentView = NSHostingView(rootView: MessagesView(engine: engine).lockCover("show your texts").tint(Theme.accent))
         window.delegate = self
         window.center()
         window.setFrameAutosaveName("Messages")

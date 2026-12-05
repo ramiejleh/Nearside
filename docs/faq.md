@@ -11,8 +11,8 @@ once with a QR code. After a reboot or a Wi-Fi change, the computer reconnects b
 ## Is wireless debugging safe?
 
 Nearside only talks to the phone you paired: it pins the phone's key when you pair. Both sides
-prove who they are before doing anything. Phone apps open only after Touch ID, Windows Hello or
-your password, and the phone always shows when they're open. The details are in
+prove who they are before doing anything. Phone apps, and your texts, calls, photos and files, show only
+after Touch ID, Windows Hello or your password, and the phone always shows when apps are open. The details are in
 [security.md](security.md).
 
 ## Does anything go through a server?

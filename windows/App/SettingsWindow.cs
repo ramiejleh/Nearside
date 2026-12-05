@@ -86,7 +86,7 @@ public sealed class SettingsWindow : Window
     private static readonly int[] FrameRates = [60, 90, 120];
     private readonly ComboBox cameraSide = new() { MinWidth = 130, Items = { "Back", "Front" } };
     private readonly ComboBox notificationClick = new() { MinWidth = 150, Items = { "On this PC", "On your phone" } };
-    private static readonly string[] HelloModes = ["Never", "After this PC wakes or unlocks", "Every time an app opens"];
+    private static readonly string[] HelloModes = ["Never", "After this PC wakes or unlocks", "Every time a window opens"];
     private readonly Choice startup = new()
     {
         Title = "Start at sign-in",
@@ -264,12 +264,14 @@ public sealed class SettingsWindow : Window
         page.Children.Add(Header("Screenshots"));
         page.Children.Add(screenshots);
         page.Children.Add(screenshotsToPhone);
-        phoneAppsSection.Body.Children.Add(Row("Ask for Windows Hello", "Phone apps work while your phone is locked, so this PC asks before showing them.", hello));
         phoneAppsSection.Body.Children.Add(Row("Open the launcher", "From anywhere: Ctrl+Alt+N.", new TextBlock()));
         phoneAppsSection.Body.Children.Add(startMenu);
         phoneAppsSection.Body.Children.Add(enterSends);
         phoneAppsSection.Body.Children.Add(qualityRow);
         phoneAppsSection.Body.Children.Add(Row("Frame rate", "Above 60, scrolling is smoother on a fast screen; it needs good Wi-Fi and Android 14 or later. For windows opened from now on.", frameRate));
+        // Every setup: texts, calls, photos and files show here as phone apps do.
+        page.Children.Add(Header("Privacy"));
+        page.Children.Add(Row("Ask for Windows Hello", "Your texts, calls, photos, files and phone apps work while your phone is locked, so this PC asks before showing them.", hello));
         page.Children.Add(phoneAppsSection.Panel);
         phoneFilesSection.Body.Children.Add(fileDragsRow);
         page.Children.Add(phoneFilesSection.Panel);

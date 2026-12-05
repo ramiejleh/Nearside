@@ -14,11 +14,15 @@ final class PhotosWindowController: NSObject, NSWindowDelegate {
     }
 
     func show() {
-        let window = window ?? makeWindow()
-        self.window = window
-        engine.library.open()
-        NSApp.activate()
-        window.makeKeyAndOrderFront(nil)
+        // Behind Touch ID, as phone apps are: it all works while the phone is locked.
+        Task { @MainActor in
+            guard await AuthGate.shared.authenticate(opening: window?.isVisible != true, reason: "show your photos") else { return }
+            let window = window ?? makeWindow()
+            self.window = window
+            engine.library.open()
+            NSApp.activate()
+            window.makeKeyAndOrderFront(nil)
+        }
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -32,7 +36,7 @@ final class PhotosWindowController: NSObject, NSWindowDelegate {
         window.title = "Photos"
         window.isReleasedWhenClosed = false
         window.contentMinSize = NSSize(width: 420, height: 360)
-        window.contentView = NSHostingView(rootView: PhotosView(engine: engine).tint(Theme.accent))
+        window.contentView = NSHostingView(rootView: PhotosView(engine: engine).lockCover("show your photos").tint(Theme.accent))
         window.delegate = self
         window.center()
         window.setFrameAutosaveName("Photos")

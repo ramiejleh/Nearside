@@ -21,7 +21,7 @@ final class PhoneWindowManager {
     private(set) var phoneWindow: PhoneWindowController?
     private var openingPhone = false
     private(set) lazy var launcher = PhoneLauncher(library: library, engine: engine) { [weak self] app in self?.open(app) }
-    private let auth = AuthGate()
+    private let auth = AuthGate.shared
     private var hotKey: HotKey?
     private var opening: Set<String> = []
 
@@ -238,13 +238,6 @@ final class PhoneWindowManager {
     /// A covered window's "Unlock" button.
     func unlock() {
         Task { if await auth.authenticate(opening: false) { unlockWindows() } }
-    }
-
-    /// Settings: lowering when Touch ID is asked needs Touch ID.
-    func changeAuthMode(to mode: AuthGate.Mode) async -> Bool {
-        if mode < AuthGate.mode, !(await auth.confirm("change when Nearside asks before showing your phone's apps")) { return false }
-        UserDefaults.standard.set(mode.rawValue, forKey: AuthGate.modeKey)
-        return true
     }
 
     private func unlockWindows() {

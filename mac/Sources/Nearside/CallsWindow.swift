@@ -14,11 +14,15 @@ final class CallsWindowController: NSObject, NSWindowDelegate {
     }
 
     func show() {
-        let window = window ?? makeWindow()
-        self.window = window
-        engine.phoneBook.isOpen = true
-        NSApp.activate()
-        window.makeKeyAndOrderFront(nil)
+        // Behind Touch ID, as phone apps are: it all works while the phone is locked.
+        Task { @MainActor in
+            guard await AuthGate.shared.authenticate(opening: window?.isVisible != true, reason: "show your calls and contacts") else { return }
+            let window = window ?? makeWindow()
+            self.window = window
+            engine.phoneBook.isOpen = true
+            NSApp.activate()
+            window.makeKeyAndOrderFront(nil)
+        }
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -32,7 +36,7 @@ final class CallsWindowController: NSObject, NSWindowDelegate {
         window.title = "Calls"
         window.isReleasedWhenClosed = false
         window.contentMinSize = NSSize(width: 560, height: 420)
-        window.contentView = NSHostingView(rootView: CallsView(engine: engine).tint(Theme.accent))
+        window.contentView = NSHostingView(rootView: CallsView(engine: engine).lockCover("show your calls and contacts").tint(Theme.accent))
         window.delegate = self
         window.center()
         window.setFrameAutosaveName("Calls")
