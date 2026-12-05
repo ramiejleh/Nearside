@@ -41,6 +41,11 @@ enum Commands {
         case "dismissTransfer":
             if let id = (c["id"] as? String).flatMap(UUID.init(uuidString:)) { engine.dismissTransfer(id) }
         case "listApps": listApps(engine)
+        // The phone's keyboard layouts, for Settings' choice (emits "keyboardLayouts").
+        case "keyboardLayouts":
+            Task { @MainActor in
+                Bridge.emit("keyboardLayouts", ["layouts": await engine.phoneKeyboardLayouts() ?? []])
+            }
         case "openPackage": if let package = c["package"] as? String { openPackage(engine, package) }
         case "cameraStart":
             if let id = (c["id"] as? NSNumber)?.int64Value, id > 0 { Camera.start(id: id, front: c["front"] as? Bool ?? false) }
@@ -228,6 +233,14 @@ enum Commands {
             case "mediaControls": engine.mediaControls = on
             case "mediaKeys": engine.mediaKeys = on
             case "enterSends": UserDefaults.standard.set(on, forKey: KeyMap.enterSendsKey) // read at each Enter
+            // Phone-app windows: where their sound plays, and whether they may use this PC's
+            // microphone (windows opened from now on; the microphone at its next recording).
+            case "soundHere":
+                UserDefaults.standard.set(on ? "mac" : "phone", forKey: PhoneSound.key)
+                Bridge.changed("core")
+            case "microphone":
+                UserDefaults.standard.set(on, forKey: PhoneSound.microphoneKey)
+                Bridge.changed("core")
             default: break
             }
         } else if key == "historyLimit", let limit = value as? Int, limit > 0 {

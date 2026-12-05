@@ -45,8 +45,19 @@ internal sealed unsafe class TrayIcon : IDisposable
             Log.Error("no session notifications: Windows Hello is asked every time");
         }
         Win32.RegisterPowerSettingNotification(window, Win32.ConsoleDisplayState, 0); // the display turning off
-        // Ctrl+Alt+N opens the launcher from anywhere.
-        if (!Win32.RegisterHotKey(window, 1, Win32.MOD_CONTROL | Win32.MOD_ALT | Win32.MOD_NOREPEAT, 'N')) Log.Info("Ctrl+Alt+N is taken by another app");
+        // The launcher's shortcut (Ctrl+Alt+N unless changed in Settings) opens it from anywhere.
+        RegisterLauncherShortcut();
+    }
+
+    /// Registers the launcher's shortcut; false if another app has it. Again after a change.
+    public static bool RegisterLauncherShortcut()
+    {
+        if (instance is not { } self) return false;
+        Win32.UnregisterHotKey(self.window, 1);
+        var shortcut = LauncherShortcut.Current;
+        if (Win32.RegisterHotKey(self.window, 1, shortcut.Modifiers | Win32.MOD_NOREPEAT, shortcut.Key)) return true;
+        Log.Info($"{shortcut.Title} is taken by another app");
+        return false;
     }
 
     /// The icon's place on screen (physical pixels), to open the panel next to it.

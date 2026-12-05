@@ -119,6 +119,10 @@ public sealed record Settings
     public bool ScreenshotsToPhone { get; init; }
     public bool ShowCalls { get; init; }
     public bool EnterSends { get; init; } = true;
+    /// Phone-app windows play their sound on this PC (else on the phone): PhoneSound.
+    public bool SoundHere { get; init; } = true;
+    /// Apps in windows may record from this PC's microphone while they record.
+    public bool Microphone { get; init; } = true;
     public bool RingHere { get; init; }
     public int HistoryLimit { get; init; }
     public bool LowBatteryAlert { get; init; }

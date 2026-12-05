@@ -52,6 +52,8 @@ enum Snapshot {
                 "frameRate": PhoneFrameRate.current,
                 "quality": PhoneQuality.current.rawValue,
                 "enterSends": UserDefaults.standard.object(forKey: KeyMap.enterSendsKey) as? Bool ?? true,
+                "soundHere": PhoneSound.onMac,
+                "microphone": PhoneSound.microphone,
             ] as [String: Any],
         ]
         if let inUseOn = engine.inUseOn { s["inUseOn"] = inUseOn }

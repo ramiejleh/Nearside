@@ -65,7 +65,7 @@ public partial class App : Application
         Audio.SoundRouter.Install();
         Audio.MicRouter.Install();
         camera = new Video.CameraFeed(queue) { TestPattern = line.Contains("--camera-test") };
-        camera.Start();
+        if (AppSettings.Webcam) camera.Start(); // Settings → Phone apps → Phone camera
         media = new SystemMedia(queue);
         Updates.Start(queue, Quit);
 #if NEARSIDE_UPDATE_TEST

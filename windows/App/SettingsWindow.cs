@@ -87,6 +87,27 @@ public sealed class SettingsWindow : Window
     private const string TabKey = "SettingsTab";
     private static readonly int[] FrameRates = [60, 90, 120];
     private readonly ComboBox cameraSide = new() { MinWidth = 130, Items = { "Back", "Front" } };
+    private readonly ComboBox motion = new() { MinWidth = 130, Items = { "Smooth", "Responsive" } };
+    private readonly ComboBox sound = new() { MinWidth = 150, Items = { "On this PC", "On your phone" } };
+    private readonly ComboBox keyboardLayout = new() { MinWidth = 180 };
+    private readonly ComboBox returnAfter = new() { MinWidth = 150 };
+    private static readonly int[] ReturnMinutes = [0, 5, 15, 30, 60];
+    private readonly Button launcherShortcut = new() { MinWidth = 110 };
+    private readonly Choice microphone = new()
+    {
+        Title = "Use this PC's microphone",
+        Text = "While an app in a window records, for a call or a voice message. Off: it records from your phone.",
+    };
+    private readonly Choice webcam = new()
+    {
+        Title = "Use your phone as a webcam",
+        Text = "\u201CNearside Camera\u201D in Teams, Zoom, the Camera app and browsers. The phone's camera is on only while an app uses it.",
+    };
+    private readonly Choice automaticUpdates = new()
+    {
+        Title = "Check for updates automatically",
+        Text = "A minute after Nearside starts, then once a day. You choose when to install.",
+    };
     private readonly ComboBox notificationClick = new() { MinWidth = 150, Items = { "On this PC", "On your phone" } };
     private static readonly string[] HelloModes = ["Never", "After this PC wakes or unlocks", "Every time a window opens"];
     private readonly Choice startup = new()
@@ -206,6 +227,64 @@ public sealed class SettingsWindow : Window
         notificationClick.SelectionChanged += (_, _) => AppSettings.NotificationClickOpensHere = notificationClick.SelectedIndex != 1;
         cameraSide.SelectedIndex = Video.CameraFeed.Front ? 1 : 0;
         cameraSide.SelectionChanged += (_, _) => Video.CameraFeed.Front = cameraSide.SelectedIndex == 1;
+        webcam.IsOn = AppSettings.Webcam;
+        webcam.Toggled += Video.CameraFeed.SetOn;
+        automaticUpdates.IsOn = AppSettings.AutomaticUpdates;
+        automaticUpdates.Toggled += on => AppSettings.AutomaticUpdates = on;
+        motion.SelectedIndex = AppSettings.Smooth ? 0 : 1;
+        string MotionDetail() => motion.SelectedIndex == 1
+            ? "Less delay; some frames are skipped when Wi-Fi is uneven."
+            : "Frames shown evenly, with only as much delay as the connection needs. For windows opened from now on.";
+        var motionRow = Row("Motion", MotionDetail(), motion);
+        var motionDetail = (TextBlock)((StackPanel)((Grid)motionRow.Child).Children[0]).Children[1];
+        motion.SelectionChanged += (_, _) =>
+        {
+            AppSettings.Smooth = motion.SelectedIndex != 1;
+            motionDetail.Text = MotionDetail();
+        };
+        sound.SelectedIndex = EngineHost.Current.Settings.SoundHere ? 0 : 1;
+        sound.SelectionChanged += (_, _) =>
+        {
+            var here = sound.SelectedIndex != 1;
+            if (here != EngineHost.Current.Settings.SoundHere) EngineHost.Command("set", new { key = "soundHere", value = here });
+            microphone.CanChange = here;
+        };
+        microphone.IsOn = EngineHost.Current.Settings.Microphone;
+        microphone.CanChange = EngineHost.Current.Settings.SoundHere;
+        microphone.Toggled += on => EngineHost.Command("set", new { key = "microphone", value = on });
+        // The phone's own layouts, once it answers; the chosen one stays listed meanwhile.
+        keyboardLayout.Items.Add("Same as this PC");
+        if (AppSettings.KeyboardLayout.Length > 0) keyboardLayout.Items.Add(AppSettings.KeyboardLayout);
+        keyboardLayout.SelectedIndex = AppSettings.KeyboardLayout.Length > 0 ? 1 : 0;
+        keyboardLayout.SelectionChanged += (_, _) =>
+        {
+            if (fillingLayouts || keyboardLayout.SelectedIndex < 0) return;
+            var chosen = keyboardLayout.SelectedIndex == 0 ? "" : keyboardLayout.SelectedItem as string ?? "";
+            if (chosen != AppSettings.KeyboardLayout) AppSettings.KeyboardLayout = chosen;
+        };
+        foreach (var minutes in ReturnMinutes) returnAfter.Items.Add(minutes == 0 ? "Never" : $"After {minutes} minutes");
+        returnAfter.SelectedIndex = Math.Max(0, Array.IndexOf(ReturnMinutes, AppSettings.ReturnAfterMinutes));
+        returnAfter.SelectionChanged += (_, _) => AppSettings.ReturnAfterMinutes = ReturnMinutes[Math.Max(0, returnAfter.SelectedIndex)];
+        // The launcher's shortcut: click, then press the new one (Esc cancels).
+        launcherShortcut.Content = LauncherShortcut.Current.Title;
+        launcherShortcut.Click += (_, _) => { recording = !recording; launcherShortcut.Content = recording ? "Type a shortcut…" : LauncherShortcut.Current.Title; };
+        launcherShortcut.LostFocus += (_, _) => { recording = false; launcherShortcut.Content = LauncherShortcut.Current.Title; };
+        launcherShortcut.PreviewKeyDown += (_, e) =>
+        {
+            if (!recording) return;
+            e.Handled = true;
+            if (e.Key == Windows.System.VirtualKey.Escape) { recording = false; launcherShortcut.Content = LauncherShortcut.Current.Title; return; }
+            static bool Down(Windows.System.VirtualKey key) =>
+                Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
+            if (LauncherShortcut.From(e.Key, Down(Windows.System.VirtualKey.Control), Down(Windows.System.VirtualKey.Menu),
+                    Down(Windows.System.VirtualKey.Shift)) is not { } shortcut) return; // needs Ctrl or Alt with a key
+            SetLauncherShortcut(shortcut);
+        };
+        var resetShortcut = new Button { Content = new FontIcon { Glyph = "\uE7A7", FontSize = 12 }, Padding = new Thickness(8, 6, 8, 6) };
+        ToolTipService.SetToolTip(resetShortcut, "Back to Ctrl+Alt+N");
+        resetShortcut.Click += (_, _) => SetLauncherShortcut(LauncherShortcut.Default);
+        launcherControls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { launcherShortcut, resetShortcut } };
+        launcherDetail = new TextBlock();
         foreach (var mode in HelloModes) hello.Items.Add(mode);
         hello.SelectedIndex = (int)AuthGate.Current;
         hello.SelectionChanged += async (_, _) =>
@@ -275,11 +354,18 @@ public sealed class SettingsWindow : Window
         page.Children.Add(Header("Screenshots"));
         page.Children.Add(screenshots);
         page.Children.Add(screenshotsToPhone);
-        phoneAppsSection.Body.Children.Add(Row("Open the launcher", "From anywhere: Ctrl+Alt+N.", new TextBlock()));
         phoneAppsSection.Body.Children.Add(startMenu);
         phoneAppsSection.Body.Children.Add(enterSends);
+        phoneAppsSection.Body.Children.Add(motionRow);
         phoneAppsSection.Body.Children.Add(qualityRow);
         phoneAppsSection.Body.Children.Add(Row("Frame rate", "Above 60, scrolling is smoother on a fast screen; it needs good Wi-Fi and Android 14 or later. For windows opened from now on.", frameRate));
+        phoneAppsSection.Body.Children.Add(Row("Play sound", "For windows opened from now on.", sound));
+        phoneAppsSection.Body.Children.Add(microphone);
+        phoneAppsSection.Body.Children.Add(Row("Keyboard layout", "The layout phone apps use for what you type here.", keyboardLayout));
+        phoneAppsSection.Body.Children.Add(Row("Return hidden apps to the phone", "When a window stays minimised that long, its app goes back to your phone.", returnAfter));
+        var launcherRow = Row("Open the launcher", "From anywhere. Use Ctrl or Alt with a key.", launcherControls);
+        launcherDetail = (TextBlock)((StackPanel)((Grid)launcherRow.Child).Children[0]).Children[1];
+        phoneAppsSection.Body.Children.Add(launcherRow);
         page = general;
         // Every setup: texts, calls, photos and files show here as phone apps do.
         page.Children.Add(Header("Privacy"));
@@ -289,6 +375,7 @@ public sealed class SettingsWindow : Window
         phoneFilesSection.Body.Children.Add(fileDragsRow);
         page = sharing;
         page.Children.Add(phoneFilesSection.Panel);
+        cameraSection.Body.Children.Add(webcam);
         cameraSection.Body.Children.Add(Row("Camera", "Apps on this PC can use your phone as a webcam: choose \u201CNearside Camera\u201D. The back camera is the better one; this takes effect the next time an app starts it.", cameraSide));
         page = phoneApps;
         page.Children.Add(cameraSection.Panel);
@@ -348,7 +435,8 @@ public sealed class SettingsWindow : Window
         var checkUpdates = new Button { Content = "Check for Updates", IsEnabled = Updates.Available };
         checkUpdates.Click += (_, _) => Updates.Check();
         page.Children.Add(Row($"Nearside {(Updates.Build.Length > 0 ? Updates.Version : "(development build)")}",
-            Updates.Available ? "Checked once a day; you choose when to install." : "Development builds don't update themselves.", checkUpdates));
+            Updates.Available ? "Updates install with your OK." : "Development builds don't update themselves.", checkUpdates));
+        if (Updates.Available) page.Children.Add(automaticUpdates);
         page = help;
         page.Children.Add(Header("Bug reports"));
         var saveLogs = new Button { Content = "Save Logs" };
@@ -394,8 +482,44 @@ public sealed class SettingsWindow : Window
         if (EngineHost.IsDemo && Environment.GetCommandLineArgs().Contains("--apps")) notificationApps.Open(); // its screenshot
 
         EngineHost.Changed += Render;
-        Closed += (_, _) => { EngineHost.Changed -= Render; notificationApps.Detach(); };
+        EngineHost.Event += OnEvent;
+        Closed += (_, _) => { EngineHost.Changed -= Render; EngineHost.Event -= OnEvent; notificationApps.Detach(); };
         Render(EngineHost.Current);
+    }
+
+    private bool recording, layoutsAsked, fillingLayouts;
+    private readonly StackPanel launcherControls;
+    private TextBlock launcherDetail;
+
+    private void SetLauncherShortcut(LauncherShortcut shortcut)
+    {
+        var previous = LauncherShortcut.Current;
+        LauncherShortcut.Current = shortcut;
+        recording = false;
+        if (!TrayIcon.RegisterLauncherShortcut())
+        {
+            // Another app has it: keep the one that works.
+            LauncherShortcut.Current = previous;
+            TrayIcon.RegisterLauncherShortcut();
+            launcherDetail.Text = $"{shortcut.Title} is taken by another app. Try another.";
+        }
+        else launcherDetail.Text = "From anywhere. Use Ctrl or Alt with a key.";
+        launcherShortcut.Content = LauncherShortcut.Current.Title;
+    }
+
+    /// The phone's keyboard layouts arrived: the choice lists them.
+    private void OnEvent(string name, System.Text.Json.JsonElement e)
+    {
+        if (name != "keyboardLayouts" || !e.TryGetProperty("layouts", out var list)) return;
+        var layouts = list.EnumerateArray().Select(l => l.GetString() ?? "").Where(l => l.Length > 0).ToList();
+        var chosen = AppSettings.KeyboardLayout;
+        if (chosen.Length > 0 && !layouts.Contains(chosen)) layouts.Insert(0, chosen);
+        fillingLayouts = true;
+        keyboardLayout.Items.Clear();
+        keyboardLayout.Items.Add("Same as this PC");
+        foreach (var layout in layouts) keyboardLayout.Items.Add(layout);
+        keyboardLayout.SelectedIndex = chosen.Length > 0 ? keyboardLayout.Items.IndexOf(chosen) : 0;
+        fillingLayouts = false;
     }
 
     public void ShowCentered()
@@ -429,6 +553,12 @@ public sealed class SettingsWindow : Window
         mediaKeys.IsOn = s.Settings.MediaKeys;
         mediaKeys.CanChange = s.Settings.MediaControls;
         startup.IsOn = Startup.IsOn;
+        microphone.IsOn = s.Settings.Microphone;
+        if (s.Connected && !layoutsAsked && !s.Locked.Contains("phoneApps"))
+        {
+            layoutsAsked = true;
+            EngineHost.Command("keyboardLayouts");
+        }
         var limit = Array.IndexOf(Limits, s.Settings.HistoryLimit);
         if (limit >= 0 && historyLimit.SelectedIndex != limit) historyLimit.SelectedIndex = limit;
         // The phone's own switch: shown once the connected phone has said how it's set.
