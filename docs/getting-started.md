@@ -38,7 +38,7 @@ now Windows shows "Windows protected your PC" when you run it: choose **More inf
 anyway**. To check the download, compare its SHA-256 checksum with the `.sha256` file next to it
 in the release (`Get-FileHash Nearside-<version>-x64.exe` in PowerShell). Updates are still
 checked: each one is verified against Nearside's own update key before it installs.
-[Sponsoring](https://github.com/sponsors/ramiejleh) helps pay for the certificate.
+[Support on Ko-fi](https://ko-fi.com/ramiejleh) helps pay for the certificate.
 
 It installs for everyone on the PC (it asks for an administrator once, for the webcam). Nearside
 checks for updates by itself; **Check for updates** in its notification-area menu checks now.

@@ -131,7 +131,9 @@ from a phone other than a Pixel is as useful as code.
 Nearside is free, with no ads and no paid tier. Sponsorship pays for the Windows code-signing
 certificate first.
 
+<!-- Back once GitHub Sponsors approves the account:
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor_on-GitHub-ea4aaa?logo=githubsponsors&logoColor=white&style=for-the-badge)](https://github.com/sponsors/ramiejleh)
+-->
 [![Support on Ko-fi](https://img.shields.io/badge/Support_on-Ko--fi-FF5E5B?logo=kofi&logoColor=white&style=for-the-badge)](https://ko-fi.com/ramiejleh)
 
 ## Acknowledgements
