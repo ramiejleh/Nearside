@@ -8,6 +8,23 @@
     <language>en</language>
     <!-- releases: newest first -->
     <item>
+      <title>Nearside 0.9.1</title>
+      <pubDate>Sat, 05 Dec 2026 20:35:12 GMT</pubDate>
+      <sparkle:version>405</sparkle:version>
+      <sparkle:shortVersionString>0.9.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>10.0.22000</sparkle:minimumSystemVersion>
+      <description><![CDATA[<style>:root{color-scheme:light dark}body{font:13px 'Segoe UI',sans-serif;margin:12px 16px;background:Canvas;color:CanvasText}ul{padding-left:18px;margin:0}li{margin:5px 0;line-height:1.4}</style><ul>
+<li><b>Smooth motion:</b> phone-app windows now even out Wi-Fi hiccups, with only as much delay as the connection needs. Settings, Phone apps, Motion has Responsive if you'd rather see each frame the moment it arrives.</li>
+<li><b>Your keyboard layout:</b> phone apps type with this PC's keyboard layout, so letters like æ, ü or é come out right. Settings can pick another layout.</li>
+<li><b>More phone-app settings:</b> play sound on this PC or the phone, use this PC's microphone or not, and send a window's app back to the phone after it's been minimised a while.</li>
+<li><b>Your own launcher shortcut:</b> Settings, Phone apps changes Ctrl+Alt+N.</li>
+<li>Settings has switches for the phone camera as a webcam and for checking for updates automatically.</li>
+<li>The two ways to use Nearside are now named for what they are: <b>with Wireless debugging</b> and <b>without Wireless debugging</b>, in setup and Settings.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/ramiejleh/Nearside/releases/download/v0.9.1/Nearside-0.9.1-arm64.exe" sparkle:os="windows-arm64" sparkle:installerArguments="/SILENT /SP- /NOCANCEL /RELAUNCH" type="application/octet-stream" sparkle:edSignature="sSAIM7OVHmiZtopYRE854lz1xKE1CCYPeWxfsDDxYscY26hlIjBa+xNJitnR36bBfMPhZx0uSY5okzBN82EGCA==" length="98430061"/>
+      <enclosure url="https://github.com/ramiejleh/Nearside/releases/download/v0.9.1/Nearside-0.9.1-x64.exe" sparkle:os="windows-x64" sparkle:installerArguments="/SILENT /SP- /NOCANCEL /RELAUNCH" type="application/octet-stream" sparkle:edSignature="jm9GNnbQw675eeixcUx8rAQThwI3fZ8ayvMF3jvptjRZusEaCBJN++R1PCgV0Xj0yFKobuCM9JCj8KySXGUcCQ==" length="117667037"/>
+    </item>
+    <item>
       <title>Nearside 0.9.0</title>
       <pubDate>Sat, 05 Dec 2026 17:55:28 GMT</pubDate>
       <sparkle:version>398</sparkle:version>
