@@ -130,8 +130,9 @@ thread.
 - On the computer, a `Feature` owns its message types, and hears when the phone app links and
   when the connection goes. `FeatureRegistry` routes each incoming message to its feature, but
   only if the connection supports it, the phone app has it and the user has it on. Otherwise the
-  message is dropped, and the trace says why. Stores that predate the registry reach it through
-  `EngineFeature` until they move out of `SyncEngine`.
+  message is dropped, and the trace says why. Notifications (`PhoneNotificationsFeature`) and the
+  clipboard (`ClipboardFeature`) are features of their own; shared text, transfers and phone-app
+  requests still reach `SyncEngine` through `EngineFeature` until they move out too.
 - On the phone, a `PhoneFeature` owns its types the same way (`Features.dispatch`), whichever
   link the message came over. A slow feature works on its own bounded executor (`background`).
 - **Negotiation:** the phone's `hello` carries its protocol version and feature list

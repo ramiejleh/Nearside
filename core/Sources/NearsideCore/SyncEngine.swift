@@ -147,9 +147,11 @@ public final class SyncEngine {
     /// USB connection, so it stays on Wi-Fi; it moves to the cable once that lets go.
     public private(set) var usbInUse = false
     public private(set) var phoneName: String
-    public private(set) var history: ClipHistory
+    /// The clipboard both ways and its history (ClipboardFeature).
+    public var history: ClipHistory { clipboard.history }
     /// Phone clips that arrived since the panel was last opened.
-    public private(set) var unseenIDs: Set<UUID> = []
+    public var unseenIDs: Set<UUID> { clipboard.unseenIDs }
+    @ObservationIgnored private let clipboard = ClipboardFeature()
     public private(set) var setupSteps: [SetupStep] = []
     public private(set) var isPairing = false
     /// Whether the Nearside app on the phone is linked to the helper (needed for app features).
@@ -169,30 +171,23 @@ public final class SyncEngine {
 
     /// The phone's current notifications, newest first (the phone window's notification panel).
     /// Filled while notifications are mirrored; emptied when the phone isn't connected.
-    public private(set) var phoneNotifications: [PhoneNotification] = []
-    /// What each notification said when last shown here (title and text), kept across reconnects:
-    /// the phone sends them all again then, and one that hasn't changed comes back quietly.
-    private var shownContent: [String: String] = [:]
+    public var phoneNotifications: [PhoneNotification] { phoneNotes.items }
+    /// The phone's notifications here (PhoneNotificationsFeature).
+    @ObservationIgnored private let phoneNotes: PhoneNotificationsFeature
 
     /// Test hook (pictures for the README and website): shows these instead of the phone's own,
     /// and ignores the phone's until the app quits.
-    public func showDemoNotifications(_ demo: [PhoneNotification]) {
-        demoNotifications = true
-        phoneNotifications = demo
-    }
+    public func showDemoNotifications(_ demo: [PhoneNotification]) { phoneNotes.showDemo(demo) }
 
-    private var demoNotifications = false
     /// Sample content (pictures): nothing is saved, and the phone's clips don't replace it.
-    private var demoContent = false
+    private var demoContent: Bool { clipboard.demo }
 
     /// Test hook (pictures for the README and website): sample notifications, clipboard history and
     /// photos in place of the phone's, in memory only (the history file isn't touched), until the
     /// app quits. The newest clip shows as just arrived.
     public func showDemoContent(notifications: [PhoneNotification], clips: [ClipItem], photos: [(PhonePhoto, Data)]) {
         showDemoNotifications(notifications)
-        demoContent = true
-        history = ClipHistory(items: clips, limit: history.limit)
-        unseenIDs = Set(clips.prefix(1).map(\.id))
+        clipboard.showDemo(clips)
         self.photos.showDemo(photos)
         phoneBook.showDemo()
     }
@@ -289,7 +284,8 @@ public final class SyncEngine {
     /// Sync the clipboard both ways and keep its history (the panel's Clipboard tab). Off: nothing
     /// copied on either device crosses, and nothing is recorded.
     public var clipboardSync: Bool {
-        didSet { defaults.set(clipboardSync, forKey: "clipboardSync") }
+        get { clipboard.isOn }
+        set { clipboard.isOn = newValue }
     }
 
     /// Mirror the phone's notifications to macOS. Turning it off also revokes the phone app's
@@ -298,8 +294,7 @@ public final class SyncEngine {
         didSet {
             defaults.set(mirrorNotifications, forKey: "mirrorNotifications")
             if !mirrorNotifications {
-                notifications.removeAll(); phoneNotifications = []
-                snooze.forgetHeld()
+                phoneNotes.clear()
                 if calls.muted { calls.setMuted(false) }
                 calls.connectionLost()
             }
@@ -309,58 +304,30 @@ public final class SyncEngine {
 
     /// Phone apps whose notifications this computer never shows: the phone doesn't send them at
     /// all (and anything that slips through is dropped here). Calls still ring. Per computer.
-    public private(set) var mutedApps: Set<String>
+    public var mutedApps: Set<String> { phoneNotes.mutedApps }
     /// Apps that have sent notifications here (package → name), for Settings' list.
-    public private(set) var notifyingApps: [String: String]
+    public var notifyingApps: [String: String] { phoneNotes.notifyingApps }
 
-    public func setApp(_ package: String, muted: Bool) {
-        guard !package.isEmpty, mutedApps.contains(package) != muted else { return }
-        if muted { mutedApps.insert(package) } else { mutedApps.remove(package) }
-        defaults.set(Array(mutedApps).sorted(), forKey: "mutedNotificationApps")
-        if muted {
-            for note in phoneNotifications where note.package == package {
-                notifications.remove(key: note.key)
-                snooze.drop(note.key)
-            }
-            phoneNotifications.removeAll { $0.package == package }
-        }
-        sendNotificationFilter()
-    }
-
-    /// The muted apps to the phone app (on each link; it keeps the last list it was given).
-    private func sendNotificationFilter() {
-        guard state == .connected else { return }
-        channel.send(["t": "notif-filter", "muted": Array(mutedApps).sorted()])
-    }
+    public func setApp(_ package: String, muted: Bool) { phoneNotes.setApp(package, muted: muted) }
 
     /// Phone notifications muted (not shown here) until this; `.distantFuture` until turned back on.
-    public var notificationsMutedUntil: Date? { snooze.isOn() ? snooze.until : nil }
-    private var snooze = NotificationSnooze()
+    public var notificationsMutedUntil: Date? { phoneNotes.mutedUntil }
 
     /// Mutes phone notifications for `hours`, or until `unmuteNotifications()` when nil.
-    public func muteNotifications(hours: Int?) {
-        let until = hours.map { Date().addingTimeInterval(TimeInterval($0) * 3600) } ?? .distantFuture
-        snooze.start(until: until)
-        defaults.set(until.timeIntervalSince1970, forKey: "notificationsMutedUntil")
-    }
+    public func muteNotifications(hours: Int?) { phoneNotes.mute(hours: hours) }
 
     /// Ends the mute: what arrived meanwhile and is still on the phone appears now.
-    public func unmuteNotifications() {
-        defaults.removeObject(forKey: "notificationsMutedUntil")
-        let waiting = snooze.end(current: phoneNotifications)
-        guard state == .connected, mirrorNotifications, !demoNotifications else { return }
-        for (note, quiet) in waiting.reversed() { // oldest first, so the newest ends on top
-            notifications.show(key: note.key, package: note.package, app: note.app, title: note.title, text: note.text,
-                               iconPNG: nil, actions: note.actions, quiet: quiet)
-        }
-    }
+    public func unmuteNotifications() { phoneNotes.unmute() }
 
     /// Called for every clip that arrives from the phone (drives the arrival toast).
-    public var onArrival: ((ClipItem) -> Void)?
+    public var onArrival: ((ClipItem) -> Void)? {
+        get { clipboard.onArrival }
+        set { clipboard.onArrival = newValue }
+    }
 
     public var historyLimit: Int {
-        get { history.limit }
-        set { history.limit = newValue; persist() }
+        get { clipboard.limit }
+        set { clipboard.limit = newValue }
     }
 
     private let apkURL: URL?
@@ -521,10 +488,9 @@ public final class SyncEngine {
     }
     /// The features that own their messages (more move here over time).
     @ObservationIgnored let registry = FeatureRegistry()
-    private let notifications = Platforms.current.makeNotifications()
+    private let notifications: any SystemNotifications
     /// adb serial of the phone we're connected to right now (for one-off adb commands).
     private var adbSerial: String?
-    private var pasteboard: (any Clipboard)!
     private var preparing = false
     private var started = false
     private var displayRequests: [Int: CheckedContinuation<HelperReply?, Never>] = [:]
@@ -605,16 +571,11 @@ public final class SyncEngine {
 
     public init(apkURL: URL?) {
         self.apkURL = apkURL
-        let limit = defaults.object(forKey: "historyLimit") as? Int ?? 200
-        history = ClipHistory.load(from: Paths.history, limit: limit)
+        let presenter = Platforms.current.makeNotifications()
+        notifications = presenter
+        phoneNotes = PhoneNotificationsFeature(presenter: presenter)
         phoneName = defaults.string(forKey: "phoneName") ?? "Phone"
         mirrorNotifications = defaults.object(forKey: "mirrorNotifications") as? Bool ?? true
-        clipboardSync = defaults.object(forKey: "clipboardSync") as? Bool ?? true
-        mutedApps = Set(defaults.stringArray(forKey: "mutedNotificationApps") ?? [])
-        notifyingApps = defaults.dictionary(forKey: "notifyingApps") as? [String: String] ?? [:]
-        if let until = defaults.object(forKey: "notificationsMutedUntil") as? Double {
-            snooze = NotificationSnooze(until: Date(timeIntervalSince1970: until))
-        }
         textMessages = defaults.object(forKey: "textMessages") as? Bool ?? true
         lowBatteryAlert = defaults.object(forKey: "lowBatteryAlert") as? Bool ?? true
         recentPhotos = defaults.object(forKey: "recentPhotos") as? Bool ?? true
@@ -640,15 +601,21 @@ public final class SyncEngine {
         guard !started else { return }
         started = true
         searchingSince = Date()
-        pasteboard = Platforms.current.makeClipboard { [weak self] text in self?.macCopied(text) }
-        pasteboard.start()
+        clipboard.start()
         checkAwaySoon() // not reached within a minute of starting: away
 
-        for feature: Feature in [photos, library, messages, phoneBook, calls, media, files, statusFeature] { registry.register(feature) }
+        for feature: Feature in [photos, library, messages, phoneBook, calls, media, files, statusFeature, phoneNotes, clipboard] {
+            registry.register(feature)
+        }
+        phoneNotes.isOn = { [weak self] in self?.mirrorNotifications ?? false }
+        phoneNotes.isConnected = { [weak self] in self?.state == .connected }
+        phoneNotes.send = { [weak self] in self?.channel.send($0) }
+        phoneNotes.keepCalls = { [weak self] in self?.calls.keepOnly($0) }
+        clipboard.isConnected = { [weak self] in self?.state == .connected }
+        clipboard.send = { [weak self] in self?.channel.send($0) }
+        clipboard.logShared = { [weak self] line in if self?.sharedPhone == true { self?.sharingLog.notice("\(line)") } }
         // Features whose state is still the engine's.
         let engineFeatures: [(FeatureID, Set<String>)] = [
-            (.notifications, ["notif", "notif-active", "notif-removed"]),
-            (.clipboard, ["clip"]),
             (.sharedText, ["shared-text"]),
             (.transfers, ["file-ready", "share-failed"]),
             (.phoneApps, ["display-ticket", "display-apps", "display-icons", "display-layouts", "apps-stop"]),
@@ -783,9 +750,8 @@ public final class SyncEngine {
         searchingSince = Date()
         appLinked = false
         otherComputers = []
-        phoneNotifications = [] // the phone sends them all again when it's back
-        notifications.removeAll() // from this computer's list too (back, quietly, on reconnect)
-        snooze.forgetHeld() // and they're held again
+        // Notifications go from this computer's list (the feature's `disconnected`), and come
+        // back quietly on reconnect.
     }
 
     /// Hardware serial of the one phone we work with; nothing else is ever connected to.
@@ -799,7 +765,7 @@ public final class SyncEngine {
         // the notification service).
         ticks += 1
         if state == .connected, mirrorNotifications, ticks % 5 == 0 { notifications.reconcile() }
-        if snooze.until != nil, !snooze.isOn() { unmuteNotifications() }
+        phoneNotes.tick()
         overUSB = state == .connected && Native.isOverUSB
         let busy = state == .connected && !overUSB && pinnedSerial.map(Native.usbInUse) == true
         if busy != usbInUse { usbInUse = busy }
@@ -1034,7 +1000,7 @@ public final class SyncEngine {
             if sharedPhone == true { sharingLog.notice("connected; the phone is shared") }
             // On every connection, so a setting changed while the phone was away reaches it.
             applyPhotoAccess()
-            sendNotificationFilter() // this computer's muted apps (the phone keeps the last list)
+            phoneNotes.sendFilter() // this computer's muted apps (the phone keeps the last list)
             if mediaControls { sendMediaWatch() }
             guard !grantsApplied else {
                 // Texts may have changed while the phone was away (its observer only reports to a Mac).
@@ -1053,7 +1019,7 @@ public final class SyncEngine {
             applySmsAccess()
         case "app":
             appLinked = message["linked"] as? Bool ?? false
-            if appLinked { sendNotificationFilter() }
+            if appLinked { phoneNotes.sendFilter() }
             // Calls are kept while the app relinks: its catch-up ("notif-active") prunes ended ones.
             if appLinked { registry.appLinked() } else { registry.appUnlinked() }
         case "shared":
@@ -1093,83 +1059,13 @@ public final class SyncEngine {
                 offerLink(url)
                 return
             }
-            receivedClip = (text, Date()) // not sent back as a copy made here
-            pasteboard.write(text)
-            let item = history.add(text, source: .android)
-            unseenIDs.insert(item.id)
-            persist()
-            onArrival?(item)
+            clipboard.arrived(text) // not sent back as a copy made here
         case "display-ticket", "display-apps", "display-icons", "display-layouts":
             if let req = message["req"] as? Int, let waiting = displayRequests.removeValue(forKey: req) {
                 waiting.resume(returning: HelperReply(message))
             }
         case "apps-stop":
             onPhoneAppsStop?()
-        case "clip":
-            guard state == .connected, clipboardSync, !demoContent, let text = message["text"] as? String, !text.isEmpty else { return }
-            // Already the newest here (the same clip again, as another computer echoes it): no new
-            // item, no toast.
-            guard history.items.first?.text != text else {
-                if sharedPhone == true { sharingLog.notice("a clip this computer has already came again; ignored") }
-                return
-            }
-            receivedClip = (text, Date())
-            pasteboard.write(text)
-            let item = history.add(text, source: .android)
-            unseenIDs.insert(item.id)
-            persist()
-            onArrival?(item)
-        case "notif":
-            guard mirrorNotifications, !demoNotifications, let key = message["key"] as? String else { return }
-            let package = message["pkg"] as? String ?? ""
-            if mutedApps.contains(package) { return }
-            if let app = message["app"] as? String, !package.isEmpty, notifyingApps[package] != app, notifyingApps.count < 500 {
-                notifyingApps[package] = app
-                defaults.set(notifyingApps, forKey: "notifyingApps")
-            }
-            let actions: [PhoneNotification.Action] = (message["actions"] as? [[String: Any]] ?? []).compactMap { action in
-                guard let title = action["title"] as? String else { return nil }
-                return .init(title: title, isReply: action["reply"] as? Bool ?? false)
-            }
-            let note = PhoneNotification(key: key, package: message["pkg"] as? String ?? "",
-                                         app: message["app"] as? String ?? "Phone",
-                                         title: message["title"] as? String ?? "",
-                                         text: message["text"] as? String ?? "",
-                                         posted: (message["when"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) } ?? Date(),
-                                         actions: actions)
-            phoneNotifications.removeAll { $0.key == key }
-            phoneNotifications.append(note)
-            phoneNotifications.sort { $0.posted > $1.posted }
-            if snooze.isOn() {
-                // An update to one shown before the mute: take the old copy down (its buttons
-                // may no longer match the phone's); it's shown again when the mute ends.
-                notifications.remove(key: key)
-                snooze.hold(key, quiet: message["quiet"] as? Bool ?? false)
-                return
-            }
-            let content = note.title + "\u{1}" + note.text
-            let unchanged = shownContent[key] == content
-            if shownContent.count >= 500, !unchanged { shownContent.removeAll() } // bounded; only costs a banner
-            shownContent[key] = content
-            notifications.show(key: key, package: note.package, app: note.app, title: note.title, text: note.text,
-                               iconPNG: (message["icon"] as? String).flatMap { Data(base64Encoded: $0) },
-                               actions: actions.map { .init(title: $0.title, isReply: $0.isReply) },
-                               quiet: unchanged || message["quiet"] as? Bool ?? false)
-        case "notif-active":
-            if mirrorNotifications, !demoNotifications, let keys = message["keys"] as? [String] {
-                notifications.keepOnly(Set(keys))
-                calls.keepOnly(Set(keys))
-                snooze.keepOnly(Set(keys))
-                phoneNotifications.removeAll { !keys.contains($0.key) }
-                shownContent = shownContent.filter { keys.contains($0.key) }
-            }
-        case "notif-removed":
-            if !demoNotifications, let key = message["key"] as? String {
-                notifications.remove(key: key)
-                snooze.drop(key)
-                phoneNotifications.removeAll { $0.key == key }
-                shownContent[key] = nil
-            }
         default:
             break
         }
@@ -1188,23 +1084,14 @@ public final class SyncEngine {
     }
 
     /// Dismisses a phone notification, as swiping it away on the phone would.
-    public func dismissPhoneNotification(_ key: String) {
-        phoneNotifications.removeAll { $0.key == key }
-        notifications.remove(key: key)
-        snooze.drop(key)
-        channel.send(["t": "notif-dismiss", "key": key])
-    }
+    public func dismissPhoneNotification(_ key: String) { phoneNotes.dismiss(key) }
 
     /// Dismisses them all.
-    public func clearPhoneNotifications() {
-        phoneNotifications.map(\.key).forEach(dismissPhoneNotification)
-    }
+    public func clearPhoneNotifications() { phoneNotes.dismissAll() }
 
     /// One of its buttons; `text` for a reply.
     public func runPhoneNotificationAction(_ key: String, index: Int, text: String? = nil) {
-        var message: [String: Any] = ["t": "notif-action", "key": key, "i": index]
-        if let text { message["text"] = text }
-        channel.send(message)
+        phoneNotes.runAction(key, index: index, text: text)
     }
 
     // MARK: Files
@@ -1536,53 +1423,16 @@ public final class SyncEngine {
         }
     }
 
-    /// The last clip from the phone and when: this computer's clipboard reporting it back right
-    /// after is our own write, not a copy, and isn't sent back.
-    @ObservationIgnored private var receivedClip: (text: String, at: Date)?
-
-    private func macCopied(_ text: String) {
-        // Nothing is kept while the phone isn't connected (the panel shows no history then), or
-        // while clipboard sync is off.
-        guard state == .connected, clipboardSync, !demoContent else { return }
-        if let received = receivedClip, received.text == text, Date().timeIntervalSince(received.at) < 3 {
-            if sharedPhone == true { sharingLog.notice("not sending back the clip just received") }
-            return
-        }
-        history.add(text, source: .mac)
-        persist()
-        if state == .connected {
-            channel.send(["t": "clip", "text": text, "ts": Int64(Date().timeIntervalSince1970 * 1000)])
-        }
-    }
-
     // MARK: User actions
 
     /// Puts a history item back on both clipboards.
-    public func use(_ item: ClipItem) {
-        pasteboard.write(item.text)
-        if state == .connected {
-            channel.send(["t": "clip", "text": item.text, "ts": Int64(Date().timeIntervalSince1970 * 1000)])
-        }
-        history.promote(id: item.id)
-        unseenIDs.remove(item.id)
-        persist()
-    }
+    public func use(_ item: ClipItem) { clipboard.use(item) }
 
-    public func delete(_ item: ClipItem) {
-        history.remove(id: item.id)
-        unseenIDs.remove(item.id)
-        persist()
-    }
+    public func delete(_ item: ClipItem) { clipboard.delete(item) }
 
-    public func clearHistory() {
-        history.clear()
-        unseenIDs.removeAll()
-        persist()
-    }
+    public func clearHistory() { clipboard.clear() }
 
-    public func markAllSeen() {
-        unseenIDs.removeAll()
-    }
+    public func markAllSeen() { clipboard.markAllSeen() }
 
     /// Only ever changed by an explicit choice in the wizard or Settings.
     public func setClipboardToastHidden(_ hidden: Bool) {
@@ -1609,18 +1459,10 @@ public final class SyncEngine {
         setupSteps = []
         pairedPhone = nil
         // The old phone's notifications go with it (the disconnect's cleanup only runs while connected).
-        notifications.removeAll(); phoneNotifications = []
-        snooze.forgetHeld()
+        phoneNotes.clear()
         state = .needsSetup
         awayCheck?.cancel()
         phoneAway = true
-    }
-
-    private func persist() {
-        guard !demoContent else { return } // sample clips never replace the saved history
-        defaults.set(history.limit, forKey: "historyLimit")
-        saveSettingsNow()
-        try? history.save(to: Paths.history)
     }
 
     // MARK: Setup

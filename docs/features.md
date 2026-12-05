@@ -193,7 +193,7 @@ phone. RCS chats stay in Google Messages, where most group chats and photos are 
 
 | Mac | Windows | What it does |
 |---|---|---|
-| ⌥⌘P | Ctrl+Alt+N | Open the launcher (change it in Settings on the Mac) |
+| ⌥⌘P | Ctrl+Alt+N | Open the launcher (change it in **Settings → Phone apps**) |
 | ⌥⇧⌘P | | Open the phone window |
 | ⌘[ | Esc | Back |
 | ⌘1, ⌘2, ⌘3 | | Home, Recents, Notifications (phone window) |
