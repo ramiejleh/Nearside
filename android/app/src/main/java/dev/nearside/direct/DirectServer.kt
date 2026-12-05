@@ -117,6 +117,9 @@ class DirectServer : Service() {
         private const val CHANNEL = "direct"
         const val SERVICE_TYPE = "_nearside._tcp"
         const val MAX_FRAME = 16 * 1024 * 1024
+        /** Connections that haven't proven a paired key yet: more wait their turn by being refused. */
+        private const val UNVERIFIED = 4
+        private val unverified = java.util.concurrent.Semaphore(UNVERIFIED)
 
         val sessions = CopyOnWriteArrayList<Session>()
         @Volatile private var server: ServerSocket? = null
@@ -188,8 +191,30 @@ class DirectServer : Service() {
             Log.i(TAG, "direct: listening on ${socket.localPort}")
             while (!socket.isClosed) {
                 val client = runCatching { socket.accept() as SSLSocket }.getOrNull() ?: break
+                // Anything on the network may connect: only a few at a time until they've proven
+                // a paired key, so a flood can't wear the app down.
+                if (!unverified.tryAcquire()) {
+                    Log.i(TAG, "direct: too many connections proving themselves; refused one")
+                    runCatching { client.close() }
+                    continue
+                }
                 Thread({ connection(context, client) }, "direct-client").start()
             }
+        }
+
+        /**
+         * Pair was tapped, but no computer has paired by the time the link expires: stop
+         * listening (nothing on the network should find a phone with nothing paired).
+         */
+        fun stopIfUnpaired(context: Context, pending: PendingPairing) {
+            val wait = (pending.until - System.currentTimeMillis()).coerceAtLeast(0) + 1_000
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                if (PendingPairing.current === pending) PendingPairing.current = null
+                if (DirectKeys.paired(context).isEmpty() && PendingPairing.current == null) {
+                    Log.i(TAG, "direct: the pairing expired with nothing paired; stopped listening")
+                    stop(context)
+                }
+            }, wait)
         }
 
         private fun advertise(context: Context, port: Int) {
@@ -213,8 +238,10 @@ class DirectServer : Service() {
 
         private fun connection(context: Context, socket: SSLSocket) {
             var session: Session? = null
+            var proving = true
+            fun proven() { if (proving) { proving = false; unverified.release() } }
             try {
-                socket.soTimeout = 30_000 // until it's proven itself
+                socket.soTimeout = 10_000 // until it's proven itself
                 socket.startHandshake()
                 val peer = socket.session.peerCertificates.firstOrNull() as? X509Certificate ?: return socket.close()
                 val fingerprint = DirectKeys.sha256Hex(peer.publicKey.encoded)
@@ -225,6 +252,7 @@ class DirectServer : Service() {
                     return socket.close()
                 }
                 socket.soTimeout = 0
+                proven()
                 session = Session(socket, fingerprint, name)
                 start(context, session)
                 val current = session
@@ -237,6 +265,7 @@ class DirectServer : Service() {
             } catch (e: IOException) {
                 Log.i(TAG, "direct: connection ended: ${e.javaClass.simpleName}")
             } finally {
+                proven()
                 runCatching { socket.close() }
                 session?.close()
                 session?.let { DirectFiles.closed(context, it) }

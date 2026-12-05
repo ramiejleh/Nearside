@@ -43,6 +43,43 @@ phone.
   on your phone over their cable. The signature can't be reused on Wi-Fi (TLS 1.3 signs
   differently), and nothing of yours is sent to their device.
 
+## The simple setup: the phone app's own listener
+
+Without Wireless debugging, the phone app itself is what the computer connects to
+(`direct/DirectServer.kt`, the computer's side in `DirectChannel.swift`).
+
+- **Only while that setup is in use.** The listener runs in a foreground service, with a
+  notification saying which computers are connected. It starts when you tap Pair or when a paired
+  computer uses this setup. It stops when you move to Wireless debugging, or when a pairing link
+  expires with nothing paired. The app has the internet permission for the local network only:
+  it never contacts anything outside it.
+- **TLS 1.3, both keys pinned.** The phone's key is made in the Android Keystore and never leaves
+  its secure hardware. The computer's is its adb key. Each side shows its certificate, and each
+  pins the other's key at pairing. A computer whose key isn't paired is disconnected right after
+  the handshake, before a single message is read.
+- **Pairing.** The computer's code links to Nearside's website with a 128-bit one-time secret,
+  the computer's key fingerprint and its name, all in the URL's fragment, which browsers never
+  send to the server.
+  - The phone app opens from the link and asks first, every time. It waits ten minutes for that
+    one computer only.
+  - The computer proves it knows the secret with an HMAC bound to both keys, and the phone
+    answers with its own. Proofs are compared in constant time. The secret works once.
+  - A device posing as the phone gets a proof tied to its own key, which is useless anywhere
+    else.
+- **Limits before a computer proves itself:** at most four such connections at once, and ten
+  seconds each to finish the handshake. More are refused, so a device on the network can't wear
+  the app down.
+- **What a paired computer can reach** is what the Nearside app itself may: notifications, texts,
+  contacts, recent calls, photos, and shared storage outside `Android/` (where apps keep their own
+  files). It can't reach anything that needs the shell. Files it sends land in `Download/Nearside`
+  or `Pictures/Nearside`.
+- **Phone app updates** a computer offers are installed only after you confirm. Android accepts
+  an update only if it's signed with the same key as the installed app.
+- Residual risk, stated plainly: any web page or app can open the pairing link with a name of its
+  choosing. The phone asks before pairing, and the computer would have to be on your Wi-Fi, so
+  only tap Pair right after scanning your own computer's code. The Pair button ignores taps when
+  another app draws over it.
+
 ## Phone-app launchers (optional)
 
 - With **Add to Applications** on, each phone app gets a small launcher app in

@@ -111,6 +111,32 @@ suit; Flatpak needs portals for the clipboard, notifications and the camera. Eve
 bundles the same phone APK (signed with the release key) and its `versionCode`, so any computer
 can install or update the phone app. See [releasing.md](releasing.md).
 
+## Adding a feature
+
+A feature is a module on each side ([architecture](architecture.md#connections-and-feature-modules)).
+The engine and the phone app grow by adding modules, not by adding to `SyncEngine` or a message
+switch. For a feature named `example`:
+
+1. **Its id and what it needs:** a case in `FeatureID` with its `requires` (`[.app]` if the
+   phone app alone can do it, `[.app, .shell]` if it needs the helper). Add the id to
+   `Protocol.features` in `feature/Features.kt`, and to `Protocol.direct` if it works in the
+   simple setup. A test keeps the two lists in step.
+2. **The phone:** a `PhoneFeature` with its message types, registered in `AppFeatures`. Answer a
+   computer with `HelperConnection.reply`, which reaches that computer over either link. Only
+   shell-only work goes in the helper.
+3. **The engine:** a class in `core/Sources/NearsideCore` conforming to `Feature` (in its own
+   file or in `Features/Conformances.swift`), registered in `SyncEngine.start`. It owns its
+   message types; the engine hands it a `send` or `transport` closure. Name its settings
+   `example.<setting>`. Test it with messages in, messages out, as `PhoneBookTests` does.
+4. **What the setups say:** a line in `SetupFeature.all` (with `simple:` true or false), and
+   for a locked feature, the same wording on both computers.
+5. **Both interfaces**, in the same change ([feature parity](development.md#feature-parity)):
+   the Mac reads the engine directly; Windows gets a snapshot slice (`Snapshot.slices`, merged
+   in `EngineHost.Merge`), commands in `Commands.swift`, and a C function for any binary data
+   (as `nearside_contact_photo`).
+6. **Messages carry no content into logs:** `MessageTrace` and `Trace.kt` log types, ids and
+   sizes only. Keep names, numbers and text out of any new log line.
+
 ## Checklist
 
 1. `core/` builds and `swift test` passes on the new system (it already does on Linux).

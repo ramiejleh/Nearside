@@ -108,6 +108,44 @@ each new computer joins the others.
 - **Turning it off** with several connected keeps the computer that turned it off; the others are
   taken over.
 
+## Connections and feature modules
+
+Two connections carry the same newline or framed JSON messages, behind one protocol
+(`PhoneChannel` in `core/Sources/NearsideCore/Features/Feature.swift`):
+
+- **The helper link** (`HelperLink`, Wireless debugging): adb over TLS to the shell helper, which
+  relays to the phone app. Capabilities `app` and `shell`.
+- **The direct link** (`DirectChannel`, the simple setup): TLS 1.3 straight to the phone app's
+  own listener (`direct/DirectServer.kt`), framed as a 4-byte length, a kind byte (0: JSON, 1: a
+  file piece on a stream) and the bytes. Capability `app` only.
+
+Each connection decodes messages on its reader thread; only finished messages reach the main
+thread.
+
+**Features** are modules on both sides, with the same ids (`FeatureID` on the computer, the
+`id`s in `feature/Features.kt` on the phone):
+
+- `FeatureID` says what each one **requires** (`app`, or `app` and `shell`). Whatever a connection
+  can't do shows locked in the interface (`isAvailable`), with the way to the full setup.
+- On the computer, a `Feature` owns its message types, and hears when the phone app links and
+  when the connection goes. `FeatureRegistry` routes each incoming message to its feature, but
+  only if the connection supports it, the phone app has it and the user has it on. Otherwise the
+  message is dropped, and the trace says why. Stores that predate the registry reach it through
+  `EngineFeature` until they move out of `SyncEngine`.
+- On the phone, a `PhoneFeature` owns its types the same way (`Features.dispatch`), whichever
+  link the message came over. A slow feature works on its own bounded executor (`background`).
+- **Negotiation:** the phone's `hello` carries its protocol version and feature list
+  (`Protocol.features`, or `Protocol.direct` over the direct link). A computer turns off any
+  feature an older phone app lacks, instead of sending messages nothing answers. A newer phone
+  sending a type an older computer doesn't know is dropped with a trace line, so either side can
+  be ahead.
+- **Settings:** existing ones keep their names. A new feature's settings are named
+  `<featureID>.<setting>`, so they can't collide.
+- **Windows:** the bridge's snapshot is in slices, one per feature area (`Snapshot.slices`), each
+  rebuilt and re-read only when what it reads changes.
+
+To add a feature end to end, see [Adding a feature](adding-a-platform.md#adding-a-feature).
+
 ## Features
 
 ### Clipboard

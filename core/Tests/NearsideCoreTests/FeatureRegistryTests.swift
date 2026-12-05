@@ -83,4 +83,17 @@ import Testing
         let ids = list.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "\"")) }.filter { !$0.isEmpty }
         #expect(Set(ids) == Set(FeatureID.allCases.map(\.rawValue)))
     }
+
+    @Test func theSimpleSetupsListNeedsNoHelper() throws {
+        // Protocol.direct (what the phone app does over the direct link) names real features,
+        // none of which need the shell helper.
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("android/app/src/main/java/dev/nearside/feature/Features.kt"), encoding: .utf8)
+        let list = try #require(source.range(of: "val direct = listOf(").map { source[$0.upperBound...] }?.prefix { $0 != ")" })
+        let ids = list.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "\"")) }.filter { !$0.isEmpty }
+        let features = ids.compactMap(FeatureID.init(rawValue:))
+        #expect(features.count == ids.count)
+        #expect(features.allSatisfy { !$0.requires.contains(.shell) })
+    }
 }

@@ -89,3 +89,39 @@ import Testing
         #expect(!(URL(string: link)?.query?.contains("s=") ?? false)) // never sent to the server
     }
 }
+
+@Suite struct ParserFuzzTests {
+    /// Random bytes never crash either reader: they throw, or yield what parses.
+    @Test func randomInputNeverCrashes() {
+        var rng = SystemRandomNumberGenerator()
+        for _ in 0..<300 {
+            let count = Int.random(in: 0..<2048, using: &rng)
+            let bytes = Data((0..<count).map { _ in UInt8.random(in: 0...255, using: &rng) })
+            var frames = DirectChannel.FrameReader()
+            var lines = LineReader()
+            for chunk in stride(from: 0, to: bytes.count, by: 97).map({ bytes[$0..<min($0 + 97, bytes.count)] }) {
+                _ = try? frames.frames(Data(chunk))
+                _ = try? lines.messages(Data(chunk))
+            }
+        }
+    }
+
+    @Test func manyFramesInOneReadAndSplitAcrossReads() throws {
+        var all = Data()
+        for i in 0..<500 { all.append(DirectChannel.frame(["t": "x", "i": i])!) }
+        var reader = DirectChannel.FrameReader()
+        var got = try reader.frames(all.prefix(1000))
+        got += try reader.frames(all.dropFirst(1000))
+        #expect(got.count == 500)
+        if case .message(let last, _) = got.last! { #expect(last["i"] as? Int == 499) }
+    }
+
+    @Test func helperLinesSplitAcrossReads() throws {
+        var reader = LineReader()
+        let text = (0..<50).map { "{\"t\":\"m\",\"i\":\($0)}" }.joined(separator: "\n") + "\n"
+        let data = Data(text.utf8)
+        var got = try reader.messages(data.prefix(333))
+        got += try reader.messages(data.dropFirst(333))
+        #expect(got.map { $0.object["i"] as? Int } == (0..<50).map { $0 })
+    }
+}

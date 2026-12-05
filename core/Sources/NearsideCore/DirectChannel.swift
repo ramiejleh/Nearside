@@ -182,14 +182,14 @@ final class DirectChannel: PhoneChannel {
         mutating func frames(_ data: Data) throws -> [Frame] {
             pending.append(data)
             var frames: [Frame] = []
-            while pending.count >= 5 {
-                let start = pending.startIndex
+            var start = pending.startIndex
+            while pending.endIndex - start >= 5 {
                 let length = pending[start..<start + 4].reduce(0) { $0 << 8 | Int($1) }
                 guard length <= DirectChannel.maxFrame else { throw AdbError.protocolError("frame of \(length) bytes") }
-                guard pending.count >= 5 + length else { break }
+                guard pending.endIndex - start >= 5 + length else { break }
                 let kind = pending[start + 4]
                 let body = pending[(start + 5)..<(start + 5 + length)]
-                pending.removeSubrange(start..<(start + 5 + length))
+                start += 5 + length
                 if kind == 0, let message = try? JSONSerialization.jsonObject(with: body) as? [String: Any] {
                     frames.append(.message(message, length))
                 } else if kind == 1, body.count >= 4 {
@@ -197,6 +197,8 @@ final class DirectChannel: PhoneChannel {
                     frames.append(.data(stream, Data(body.dropFirst(4))))
                 }
             }
+            // Trimmed once per read: removing each frame from the front copied the rest every time.
+            if start > pending.startIndex { pending.removeSubrange(pending.startIndex..<start) }
             if pending.isEmpty { pending = Data() } // let go of the grown buffer
             return frames
         }

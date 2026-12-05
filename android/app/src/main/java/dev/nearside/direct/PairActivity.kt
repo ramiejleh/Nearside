@@ -29,6 +29,7 @@ class PairActivity : Activity() {
             .setPositiveButton("Pair") { _, _ ->
                 PendingPairing.current = pending
                 DirectServer.start(this)
+                DirectServer.stopIfUnpaired(applicationContext, pending)
                 // What's left to allow on the phone, while the computer finishes pairing.
                 startActivity(android.content.Intent(this, dev.nearside.MainActivity::class.java))
                 finish()
@@ -36,5 +37,7 @@ class PairActivity : Activity() {
             .setNegativeButton("Cancel") { _, _ -> finish() }
             .setOnCancelListener { finish() }
             .show()
+            // Another app drawing over the dialog can't trick a tap onto Pair.
+            .getButton(AlertDialog.BUTTON_POSITIVE).filterTouchesWhenObscured = true
     }
 }
