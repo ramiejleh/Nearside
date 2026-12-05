@@ -441,6 +441,7 @@ struct SegmentedTabs<Value: Hashable>: View {
                         .frame(width: 16)
                 }
                 Text(segment.title).font(.system(size: compact ? 11.5 : 12.5, weight: selected ? .semibold : .medium))
+                    .lineLimit(1).fixedSize()
                 if let badge = segment.badge {
                     Text(badge)
                         .font(.system(size: 10.5, weight: .semibold))

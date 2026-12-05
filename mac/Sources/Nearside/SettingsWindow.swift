@@ -30,12 +30,12 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     }
 
     private func makeWindow() -> NSWindow {
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 700),
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 700, height: 720),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
                               backing: .buffered, defer: false)
         window.title = "\(Flavor.appName) Settings"
         window.isReleasedWhenClosed = false
-        window.contentMinSize = NSSize(width: 600, height: 420)
+        window.contentMinSize = NSSize(width: 640, height: 420)
         window.contentView = NSHostingView(rootView: SettingsView(
             engine: engine,
             onDone: { [weak self] in self?.close() },
@@ -46,6 +46,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window.delegate = self
         window.center()
         window.setFrameAutosaveName("Settings")
+        // A size saved by an older, narrower Settings would wrap the tabs: never below this.
+        if window.frame.width < 640 || window.frame.height < 560 {
+            window.setContentSize(NSSize(width: max(700, window.contentLayoutRect.width), height: max(720, window.contentLayoutRect.height)))
+            window.center()
+        }
         return window
     }
 }
