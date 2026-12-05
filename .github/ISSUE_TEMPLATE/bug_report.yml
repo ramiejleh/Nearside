@@ -24,6 +24,17 @@ body:
     validations:
       required: true
   - type: dropdown
+    id: setup
+    attributes:
+      label: Setup
+      description: Settings → Phone says which one.
+      options:
+        - Full setup (Wireless debugging)
+        - Simple setup (the Nearside app only)
+        - Not set up yet
+    validations:
+      required: true
+  - type: dropdown
     id: area
     attributes:
       label: Area
@@ -35,7 +46,7 @@ body:
         - Text messages
         - Files
         - Phone apps in windows
-        - Calls
+        - Calls and the Calls window
         - Phone camera (webcam)
         - Photos and screenshots
         - Updates and installing
@@ -47,7 +58,6 @@ body:
     attributes:
       label: Logs
       description: |
-        If you can: the helper's log (`adb shell cat /data/local/tmp/nearside-helper.log`), and the Mac app's
-        (`/usr/bin/log show --last 10m --predicate 'subsystem == "dev.nearside.mac"'`) or the Windows app's
-        (`%LOCALAPPDATA%\Nearside\nearside.log`). Remove anything personal first.
-      render: text
+        Right after it happens, choose **Save Logs…** in Nearside's **Settings → Help**, then drag the
+        file here. With the phone connected, it includes the phone's logs too. The logs hold connection
+        steps, errors, and app and device names, never your messages, notifications or clipboard.

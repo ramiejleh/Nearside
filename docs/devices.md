@@ -1,6 +1,6 @@
 # Phones Nearside is tested on
 
-Nearside depends on parts of Android that phone makers can change: wireless debugging, virtual
+Nearside depends on parts of Android that phone makers can change: Wireless debugging, virtual
 displays, the in-call audio paths and the camera. So it can work fully on one phone and only
 partly on another. This page lists every phone someone has tried, and how each feature did.
 

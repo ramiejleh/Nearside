@@ -155,7 +155,7 @@ struct RingingCard: View {
                     CallerPhoto(call: call, size: 42)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(call.title).font(.system(size: 13.5, weight: .semibold)).lineLimit(1)
-                        Text(call.state == .screening ? "\(call.kind) · screening" : call.kind)
+                        Text(call.state == .screening ? "\(call.kind), screening" : call.kind)
                             .font(.system(size: 11.5)).foregroundStyle(.secondary).lineLimit(1)
                     }
                     Spacer(minLength: 6)
@@ -239,7 +239,7 @@ struct InCallCard: View {
                             ? (engine.calls.audioOnMac ? "On this Mac" : "On your \(engine.phoneName)") : call.kind
                         if let since = call.since {
                             TimelineView(.periodic(from: .now, by: 1)) { context in
-                                Text("\(place) · \(Self.duration(context.date.timeIntervalSince(since)))").monospacedDigit()
+                                Text("\(place), \(Self.duration(context.date.timeIntervalSince(since)))").monospacedDigit()
                             }
                         } else {
                             Text(place)

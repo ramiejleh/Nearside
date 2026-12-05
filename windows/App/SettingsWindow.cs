@@ -322,7 +322,7 @@ public sealed class SettingsWindow : Window
             Close();
             SetupPageRequested?.Invoke("simplePair");
         };
-        fullRow = Row("Full setup, with Wireless debugging", "Every feature. The simple setup works without developer options, with fewer.", useSimple);
+        fullRow = Row("Full setup, with Wireless debugging", "The simple setup works without developer options, but leaves out phone apps in windows, call sound on this PC, the phone's files and the webcam.", useSimple);
         page.Children.Add(fullRow);
         page.Children.Add(battery);
         page.Children.Add(sharedPhone);

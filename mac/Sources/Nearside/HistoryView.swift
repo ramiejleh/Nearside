@@ -115,9 +115,7 @@ struct HistoryView: View {
                 .foregroundStyle(.red)
                 .fontWeight(.semibold)
             } else {
-                Text(footerText(count: count))
-                Text("·").foregroundStyle(.tertiary)
-                Text("Click to copy to both devices")
+                Text("\(footerText(count: count)). Click to copy to both devices.")
                     .lineLimit(1)
                 Spacer()
                 Button {
@@ -257,7 +255,7 @@ struct HistoryRow: View {
     private var meta: String {
         let source = item.source == .android ? phoneName : "This Mac"
         let size = item.text.count == 1 ? "1 char" : "\(item.text.count.formatted()) chars"
-        return "\(source) · \(RelativeTime.string(for: item.date, now: now)) · \(size)"
+        return "\(source), \(RelativeTime.string(for: item.date, now: now)), \(size)"
     }
 }
 

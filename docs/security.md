@@ -19,7 +19,7 @@ phone.
 
 ## Transport: adb over TLS, pinned
 
-- The computer app's own adb client speaks wireless debugging's TLS 1.3. Stock adb accepts any phone
+- The computer app's own adb client speaks Wireless debugging's TLS 1.3. Stock adb accepts any phone
   certificate; Nearside **pins the phone's TLS key**. It's learned seconds after the
   code-checked pairing, only from the address the pairing reached and only if exactly one key
   answers there (several stop setup with a warning). Any other key is refused before adb data.

@@ -33,12 +33,12 @@ object FileNotifications {
                 PendingIntent.FLAG_IMMUTABLE,
             )
         }
-        notifyScreenshot(context, "Screenshot from your ${Desktop.name(context)}", "$name · in Pictures/Nearside", open, name)
+        notifyScreenshot(context, "Screenshot from your ${Desktop.name(context)}", "$name, in Pictures/Nearside", open, name)
     }.start()
 
     /** A phone screenshot was copied to the Mac's Downloads. */
     fun screenshotSent(context: Context, name: String) =
-        notifyScreenshot(context, "Screenshot sent to your ${Desktop.name(context)}", "$name · in Downloads on your ${Desktop.name(context)}", null, "sent:$name")
+        notifyScreenshot(context, "Screenshot sent to your ${Desktop.name(context)}", "$name, in Downloads on your ${Desktop.name(context)}", null, "sent:$name")
 
     private fun notifyScreenshot(context: Context, title: String, text: String, open: PendingIntent?, tag: String) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -79,7 +79,7 @@ object FileNotifications {
         val notification = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Received from your ${Desktop.name(context)}")
-            .setContentText("$name · in ${folder.ifEmpty { "Downloads/Nearside" }}")
+            .setContentText("$name, in ${folder.ifEmpty { "Downloads/Nearside" }}")
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

@@ -280,7 +280,7 @@ struct StatusPill: View {
 
     var body: some View {
         let (color, text): (Color, String) = switch state {
-        case .connected: (.green, overUSB ? "\(phoneName) · USB" : phoneName)
+        case .connected: (.green, overUSB ? "\(phoneName) over USB" : phoneName)
         case .searching where inUseOn != nil: (.secondary, "In use on \(inUseOn ?? "")")
         case .searching: (.orange, "Looking for \(phoneName)…")
         case .needsSetup: (.secondary, "Not set up")

@@ -207,7 +207,7 @@ struct SetupWizard: View {
         VStack(alignment: .leading, spacing: 14) {
             Instruction(number: 1, text: "On your phone, open **Settings → About phone** and tap **Build number** 7 times. This turns on Developer options. (Skip this if you already have them.)")
             Instruction(number: 2, text: "Open **Settings → System → Developer options** and turn on **Wireless debugging**.")
-            Instruction(number: 3, text: "When asked, **allow** wireless debugging on this Wi-Fi network.")
+            Instruction(number: 3, text: "When asked, **allow** Wireless debugging on this Wi-Fi network.")
             Label("Keep your phone and Mac on the same Wi-Fi. Wireless debugging stays on for that network after reboots.",
                   systemImage: "wifi")
                 .font(.footnote)

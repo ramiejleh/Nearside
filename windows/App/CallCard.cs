@@ -54,7 +54,7 @@ public sealed class CallCard
         title.Text = call.Title;
         var place = call.IsPhone ? (calls.AudioHere ? "On this PC" : $"On your {s.PhoneName}") : call.Kind;
         detail.Text = call.Since is { } since
-            ? $"{place}  ·  {Duration(DateTimeOffset.Now - DateTimeOffset.FromUnixTimeMilliseconds(since))}"
+            ? $"{place}, {Duration(DateTimeOffset.Now - DateTimeOffset.FromUnixTimeMilliseconds(since))}"
             : place;
         if (call.Photo != shownPhoto)
         {

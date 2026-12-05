@@ -12,7 +12,7 @@ design see [security.md](security.md); for the phone-app stream format see
 ## The three pieces
 
 ```
-Mac or PC app ──(adb over TLS, wireless debugging)──> helper (shell user) <──(Binder)──> phone app
+Mac or PC app ──(adb over TLS, Wireless debugging)──> helper (shell user) <──(Binder)──> phone app
 ```
 
 - **Computer app**: the computer's (`mac/`, Swift, a menu-bar app) or Windows' (`windows/`, a
@@ -46,9 +46,9 @@ than depending on either.
 
 ### Staying connected
 
-- **Pairing** is wireless debugging's QR code (or its pairing code), handled natively by the
+- **Pairing** is Wireless debugging's QR code (or its pairing code), handled natively by the
   computer (TLS 1.3, SPAKE2, AES-GCM, as in AOSP's adb).
-- After a reboot or Wi-Fi change Android turns wireless debugging back on by itself (on a
+- After a reboot or Wi-Fi change Android turns Wireless debugging back on by itself (on a
   trusted network); the computer finds the phone over mDNS (`_adb-tls-connect._tcp`) and restarts
   the helper if needed. It reconnects every 6 h so Android's 7-day adb authorisation never
   lapses.

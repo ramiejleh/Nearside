@@ -360,7 +360,7 @@ final class PhoneWindowManager {
     }
 }
 
-/// Phone apps in the Mac's Spotlight: "Instagram — Phone app" opens it in a window here.
+/// Phone apps in the Mac's Spotlight: "Instagram, Phone app" opens it in a window here.
 enum PhoneSpotlight {
     static let domain = "phone-apps"
     static let enabledKey = "PhoneApps.spotlight"
@@ -386,7 +386,7 @@ enum PhoneSpotlight {
             let attributes = CSSearchableItemAttributeSet(contentType: .application)
             attributes.title = app.label
             attributes.displayName = app.label
-            attributes.contentDescription = "Phone app · opens in a window on this Mac"
+            attributes.contentDescription = "Phone app. Opens in a window on this Mac."
             attributes.keywords = ["phone", "android", app.package]
             attributes.thumbnailData = icon(app)
             return CSSearchableItem(uniqueIdentifier: app.id, domainIdentifier: domain, attributeSet: attributes)

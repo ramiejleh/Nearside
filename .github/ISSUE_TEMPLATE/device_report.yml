@@ -21,7 +21,7 @@ body:
     id: android
     attributes:
       label: Android version
-      description: Settings → About phone. The maker's version too, if it has one (One UI, HyperOS...).
+      description: Settings → About phone. The maker's version too, if it has one (One UI, HyperOS).
       placeholder: Android 15, One UI 7
     validations:
       required: true
@@ -37,7 +37,15 @@ body:
     attributes:
       label: Nearside version
       description: Settings → General, at the bottom.
-      placeholder: 0.3.0
+      placeholder: 0.9.0
+  - type: dropdown
+    id: setup
+    attributes:
+      label: Setup
+      description: Settings → Phone says which one. The simple setup leaves out phone apps, the webcam and USB; mark those Not tried.
+      options:
+        - Full setup (Wireless debugging)
+        - Simple setup (the Nearside app only)
   - type: dropdown
     id: clipboard
     attributes:

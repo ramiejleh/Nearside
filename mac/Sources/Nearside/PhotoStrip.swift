@@ -117,7 +117,7 @@ extension View {
                 Button("Save to Desktop") { actions.save(photo, to: .desktopDirectory) }
                 Button("Save to Downloads") { actions.save(photo, to: .downloadsDirectory) }
             }
-            .help("\(photo.name)\(photo.isScreenshot ? " (screenshot)" : "") · \(photo.date.formatted(.relative(presentation: .named)))")
+            .help("\(photo.name)\(photo.isScreenshot ? " (screenshot)" : ""), \(photo.date.formatted(.relative(presentation: .named)))")
     }
 }
 

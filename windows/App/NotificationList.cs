@@ -77,7 +77,7 @@ internal sealed class NotificationList
         {
             top.Children.Add(new Image { Source = new BitmapImage(new Uri(icon)), Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Center });
         }
-        var meta = new TextBlock { Text = $"{note.App}  ·  {Age(note.When)}", FontSize = 11.5, Foreground = Blocks.Secondary, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+        var meta = new TextBlock { Text = $"{note.App}, {Age(note.When)}", FontSize = 11.5, Foreground = Blocks.Secondary, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
         Grid.SetColumn(meta, 1);
         top.Children.Add(meta);
         var dismiss = new Button

@@ -42,7 +42,7 @@ placeholders in `Unsupported.swift`, which fail or find nothing. A port replaces
   the one adb reports (see `WindowsUSBInstance` for the checks).
 
 Do mDNS early: pairing can take a typed address and code (`SyncEngine.pair(hostPort:code:)`),
-but every reconnection finds the phone's current port through it (wireless debugging changes
+but every reconnection finds the phone's current port through it (Wireless debugging changes
 port each time it starts). USB can come last; Wi-Fi alone is enough.
 
 ## 2. The platform
@@ -134,7 +134,10 @@ switch. For a feature named `example`:
    the Mac reads the engine directly; Windows gets a snapshot slice (`Snapshot.slices`, merged
    in `EngineHost.Merge`), commands in `Commands.swift`, and a C function for any binary data
    (as `nearside_contact_photo`).
-6. **Messages carry no content into logs:** `MessageTrace` and `Trace.kt` log types, ids and
+6. **The public list:** an entry in [features.json](features.json), with the `FeatureID` in its
+   `engine` list and `setup` set to match `requires`, then `python3 scripts/features.py` to
+   update the README and the website. A core test checks the list against `FeatureID`.
+7. **Messages carry no content into logs:** `MessageTrace` and `Trace.kt` log types, ids and
    sizes only. Keep names, numbers and text out of any new log line.
 
 ## Checklist

@@ -44,7 +44,7 @@ public sealed partial class SetupWindow : Window
             Blocks.Feature("\uE8BD", "Text messages", "Read and send SMS from a Messages window."));
         PhoneSteps.Children.Add(Blocks.Instruction(1, "On your phone, open **Settings, About phone** and tap **Build number** 7 times. This turns on Developer options. (Skip this if you already have them.)"));
         PhoneSteps.Children.Add(Blocks.Instruction(2, "Open **Settings, System, Developer options** and turn on **Wireless debugging**."));
-        PhoneSteps.Children.Add(Blocks.Instruction(3, "When asked, **allow** wireless debugging on this Wi-Fi network."));
+        PhoneSteps.Children.Add(Blocks.Instruction(3, "When asked, **allow** Wireless debugging on this Wi-Fi network."));
         Blocks.Fill(DonePage,
             Blocks.Feature("\uE8EA", "Click the Nearside icon in the taskbar's corner",
                 "for your clipboard history, file transfers and settings. If it's hidden, drag it out of the overflow (^) to keep it in sight."),

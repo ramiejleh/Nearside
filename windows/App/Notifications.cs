@@ -60,7 +60,7 @@ internal sealed class Notifications
                 .SetScenario(AppNotificationScenario.IncomingCall)
                 .AddArgument("call", Arg(call.Key))
                 .AddText(Clean(call.Title, 100))
-                .AddText(call.State == "screening" ? $"{call.Kind} · screening" : call.Kind);
+                .AddText(call.State == "screening" ? $"{call.Kind}, screening" : call.Kind);
             if (call.Photo != null && SaveIcon("call-" + call.Key, call.Photo) is { } photo)
             {
                 builder.SetAppLogoOverride(new Uri(photo), AppNotificationImageCrop.Circle);

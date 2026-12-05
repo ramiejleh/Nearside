@@ -1334,7 +1334,7 @@ public final class SyncEngine {
             setStatus(transfer.id, .done(destination))
             notifications.showLocal(id: Self.fileNotificationPrefix + destination.path,
                                     title: "Received \(destination.lastPathComponent)",
-                                    body: "From your \(phone) · in Downloads. Click to show it.")
+                                    body: "From your \(phone), in Downloads. Click to show it.")
         }
     }
 
@@ -1481,7 +1481,7 @@ public final class SyncEngine {
             channel.send(["t": "screenshot-sent", "name": destination.lastPathComponent]) // the phone says so too
             notifications.showLocal(id: Self.fileNotificationPrefix + destination.path,
                                     title: "Screenshot from your \(phone)",
-                                    body: "\(destination.lastPathComponent) · in Downloads. Click to show it.")
+                                    body: "\(destination.lastPathComponent), in Downloads. Click to show it.")
         }
     }
 
@@ -1504,7 +1504,7 @@ public final class SyncEngine {
                 channel.send(["t": "screenshot-received", "name": name]) // the phone shows it, and opens it on a tap
                 notifications.showLocal(id: Self.fileNotificationPrefix + url.path,
                                         title: "Screenshot sent to your \(phone)",
-                                        body: "\(name) · in Pictures/Nearside on the phone.")
+                                        body: "\(name), in Pictures/Nearside on the phone.")
             case .failure(let error): setStatus(transfer.id, .failed(Self.friendly(error.message)))
             }
         }

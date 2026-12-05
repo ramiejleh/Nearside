@@ -112,3 +112,30 @@ import Testing
         }
     }
 }
+
+@Suite struct FeatureListTests {
+    /// docs/features.json, the list the README and the website show, covers every feature the
+    /// engine has, and says the simple setup includes only what works without the shell helper.
+    @Test func theFeatureListMatchesTheEngine() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("docs/features.json"))
+        let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let features = try #require(json["features"] as? [[String: Any]])
+        var listed = Set<String>()
+        for feature in features {
+            let name = feature["id"] as? String ?? "?"
+            let setup = feature["setup"] as? String
+            for engineID in feature["engine"] as? [String] ?? [] {
+                let id = try #require(FeatureID(rawValue: engineID), "\(name): no FeatureID \(engineID)")
+                listed.insert(engineID)
+                if setup == "both" || setup == "partial" {
+                    #expect(id.requires == [.app], "\(name) is listed for the simple setup but needs more")
+                } else {
+                    #expect(id.requires.contains(.shell), "\(name) is listed as full setup only but needs only the app")
+                }
+            }
+        }
+        #expect(listed == Set(FeatureID.allCases.map(\.rawValue)), "missing: \(Set(FeatureID.allCases.map(\.rawValue)).subtracting(listed))")
+    }
+}

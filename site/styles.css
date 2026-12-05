@@ -252,11 +252,35 @@ p { margin: 0; max-width: 62ch; }
 .pair.launcher img { width: 100%; }
 @media (max-width: 800px) { .pair, .pair.launcher { grid-template-columns: 1fr; } .pair.flip > img { order: 0; } }
 
-.more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px var(--space-columns); margin: var(--space-block) 0 0; padding-top: var(--space-block); border-top: 1.5px solid var(--line); }
-.more dt { font-weight: 700; font-size: 20px; }
-.more dd { margin: 6px 0 0; color: var(--soft); }
-@media (max-width: 900px) { .more { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 500px) { .more { grid-template-columns: 1fr; } }
+/* The feature board (generated from docs/features.json): every feature, and a switch showing
+   which ones the simple setup includes. Rows, not cards; the switch is graphite, not brick. */
+.board { margin-top: var(--space-section); padding-top: var(--space-block); border-top: 1.5px solid var(--line); scroll-margin-top: 80px; }
+.board-head { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 12px var(--space-columns); }
+.board-head h2 { margin: 0; }
+.setup-switch { display: none; padding: 3px; border: 1.5px solid var(--line); border-radius: 999px; }
+.board.js .setup-switch { display: inline-flex; }
+.setup-switch button { font: inherit; font-size: 16px; font-weight: 600; color: var(--soft); background: none; border: 0; border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+.setup-switch button[aria-pressed="true"] { background: var(--ink); color: var(--desk); }
+.setup-switch button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.setup-about { margin: 0; color: var(--soft); font-size: 16px; max-width: 46ch; }
+.board:not(.js) .setup-about[data-for="full"] { display: none; }
+.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-block) var(--space-columns); margin-top: var(--space-block); }
+.group h3 { font-size: 20px; margin: 0 0 6px; }
+.group ul { list-style: none; margin: 0; padding: 0; }
+.group li { display: grid; grid-template-columns: 22px 1fr; gap: 14px; padding: 9px 0; }
+.group li svg { width: 22px; height: 22px; margin-top: 2px; fill: none; stroke: var(--soft); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.group li b { display: block; font-weight: 650; }
+.group .line { display: block; color: var(--soft); font-size: 16.5px; }
+.group .line.simple, .group .needs { display: none; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* Simple setup: what it leaves out goes quiet and says why; partial features say how far. */
+.board[data-show="simple"] li[data-setup="full"] b { color: var(--soft); font-weight: 500; }
+.board[data-show="simple"] li[data-setup="full"] .line { display: none; }
+.board[data-show="simple"] li[data-setup="full"] .needs { display: block; color: var(--soft); font-size: 15px; font-style: italic; }
+.board[data-show="simple"] li[data-setup="partial"] .line { display: none; }
+.board[data-show="simple"] li[data-setup="partial"] .line.simple { display: block; }
+@media (max-width: 900px) { .board-head { grid-template-columns: auto 1fr; } .setup-about { grid-column: 1 / -1; } }
+@media (max-width: 700px) { .groups { grid-template-columns: 1fr; } .board-head { grid-template-columns: 1fr; justify-items: start; } }
 
 /* Private: one plain line. */
 .private { background: var(--surface); padding: var(--space-section) 0; text-align: center; }

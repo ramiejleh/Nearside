@@ -310,7 +310,7 @@ public sealed partial class PanelWindow : Window
             : simple ? $"Copy text on this PC and it shows up here, and on your {phone}'s clipboard."
             : $"Copy text on this PC or on your {phone} and it shows up here, ready on both.";
         var count = s.History.Count;
-        FooterText.Text = count == 0 ? "" : $"{Items(count)}  ·  Click to copy to both devices";
+        FooterText.Text = count == 0 ? "" : $"{Items(count)}. Click to copy to both devices.";
         ClearButton.IsEnabled = count > 0;
         ClearQuestion.Text = $"Delete all {Items(count)}?";
     }
@@ -666,7 +666,7 @@ public sealed record ClipRow(string Id, string Preview, string Meta, string Glyp
     public ClipRow(Clip clip, string phone, bool isNew) : this(
         clip.Id,
         clip.Text.Length > 400 ? clip.Text[..400] : clip.Text,
-        $"{(clip.FromPhone ? phone : "This PC")}  ·  {Relative(clip.When)}",
+        $"{(clip.FromPhone ? phone : "This PC")}, {Relative(clip.When)}",
         clip.FromPhone ? "\uE8EA" : "\uE7F4",
         isNew ? Visibility.Visible : Visibility.Collapsed)
     { }
@@ -691,7 +691,7 @@ public sealed record TransferRow(string Id, string Name, string Status, string G
         {
             ("inProgress", true) => $"Sending to your {phone}…",
             ("inProgress", false) => $"Receiving from your {phone}…",
-            ("done", true) => "Sent  ·  in Download/Nearside on the phone",
+            ("done", true) => "Sent to Download/Nearside on the phone",
             ("done", false) => "Saved to Downloads",
             _ => t.Message ?? "Failed",
         },
