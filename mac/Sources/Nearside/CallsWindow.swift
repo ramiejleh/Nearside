@@ -324,13 +324,31 @@ private struct Keypad: View {
                         KeypadKey(key: key, letters: letters) { press(key) }
                     }
                 }
-                Button(action: placeCall) {
-                    Label("Call", systemImage: "phone.fill").frame(width: 160)
+                if let placing = engine.calls.placing {
+                    // At once on a click: the phone takes a moment to start the call.
+                    VStack(spacing: 4) {
+                        HStack(spacing: 8) {
+                            ProgressView().controlSize(.small)
+                            Text("Calling \(engine.phoneBook.name(for: placing) ?? placing)…")
+                                .font(.system(size: 13, weight: .semibold))
+                                .lineLimit(1)
+                        }
+                        Text("Your \(engine.phoneName) is starting the call.")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(width: 200, height: 44)
+                    .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .transition(.opacity)
+                } else {
+                    Button(action: placeCall) {
+                        Label("Call", systemImage: "phone.fill").frame(width: 160)
+                    }
+                    .buttonStyle(AccentButtonStyle())
+                    .controlSize(.large)
+                    .disabled(!canCall)
+                    .keyboardShortcut(.defaultAction)
                 }
-                .buttonStyle(AccentButtonStyle())
-                .controlSize(.large)
-                .disabled(!canCall)
-                .keyboardShortcut(.defaultAction)
                 if allowed {
                     Text("Calls you place here talk through this Mac. Move one to the phone from its card.")
                         .font(.system(size: 11))

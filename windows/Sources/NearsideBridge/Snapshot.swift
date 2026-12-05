@@ -229,6 +229,7 @@ enum Snapshot {
             },
         ]
         if let ringing = calls.ringing { o["ringing"] = ringing.key }
+        if let placing = calls.placing { o["placing"] = placing } // called from here; the phone is starting it
         if let pinned = calls.pinned { o["pinned"] = pinned.key }
         return o
     }

@@ -198,10 +198,11 @@ public sealed partial class PanelWindow : Window
         SendFilesButton.Visibility = PhoneButton.Visibility = FilesButton.Visibility = CallsButton.Visibility = connectedOnly;
         MessagesButton.Visibility = s.Connected && s.Settings.TextMessages ? Visibility.Visible : Visibility.Collapsed;
         // Not in the simple setup: a lock, and a click says why.
-        PhoneIcon.Glyph = s.Locked.Contains("phoneApps") ? "\uE72E" : "\uED35";
-        FilesIcon.Glyph = s.Locked.Contains("files") ? "\uE72E" : "\uE8B7";
-        ToolTipService.SetToolTip(PhoneButton, s.Locked.Contains("phoneApps") ? "Needs Wireless debugging" : "Open a phone app on this PC");
-        ToolTipService.SetToolTip(FilesButton, s.Locked.Contains("files") ? "Needs Wireless debugging" : "Your phone's Download and Documents folders");
+        // Locked looks disabled, but a click still says what it needs and how to get it.
+        PhoneButton.Opacity = s.Locked.Contains("phoneApps") ? 0.45 : 1;
+        FilesButton.Opacity = s.Locked.Contains("files") ? 0.45 : 1;
+        ToolTipService.SetToolTip(PhoneButton, "Open a phone app on this PC" + (s.Locked.Contains("phoneApps") ? " (needs Wireless debugging)" : ""));
+        ToolTipService.SetToolTip(FilesButton, "Your phone's Download and Documents folders" + (s.Locked.Contains("files") ? " (needs Wireless debugging)" : ""));
         // Connected, every button is only its icon (as on the Mac); the ones shown share the row
         // equally. Not connected, Settings is alone, with its name.
         var alone = !s.Connected;

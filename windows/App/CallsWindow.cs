@@ -22,6 +22,11 @@ public sealed class CallsWindow : Window
         Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly TextBlock match = new() { FontSize = 12, Foreground = Blocks.Secondary, HorizontalAlignment = HorizontalAlignment.Center, Text = " " };
     private readonly Button call = new() { HorizontalAlignment = HorizontalAlignment.Center, Width = 170, Padding = new Thickness(0, 8, 0, 8) };
+    /// In place of Call at once on a click, until the phone shows the call: it takes a moment to start.
+    private readonly Border placing = new() { CornerRadius = new CornerRadius(6), Width = 210, Padding = new Thickness(10, 8, 10, 8),
+        HorizontalAlignment = HorizontalAlignment.Center, Visibility = Visibility.Collapsed };
+    private readonly TextBlock placingTitle = new() { FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly TextBlock placingDetail = new() { FontSize = 12, Foreground = Blocks.Secondary, HorizontalAlignment = HorizontalAlignment.Center };
     private readonly TextBlock soundNote = new() { FontSize = 12, Foreground = Blocks.Secondary, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
     private readonly Button getMore = new() { Content = "Get More Features…" };
     /// Over the keypad in the simple setup: calling needs Wireless debugging, and the way to it.
@@ -102,7 +107,21 @@ public sealed class CallsWindow : Window
             SetupPageRequested?.Invoke("phone");
             Close();
         };
-        foreach (var child in new UIElement[] { new StackPanel { Spacing = 2, Children = { number, match } }, keys, call, soundNote }) keypad.Children.Add(child);
+        placing.Background = (Brush)Application.Current.Resources["SubtleFillColorSecondaryBrush"];
+        placing.Child = new StackPanel
+        {
+            Spacing = 2,
+            Children =
+            {
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center,
+                    Children = { new ProgressRing { IsActive = true, Width = 14, Height = 14 }, placingTitle },
+                },
+                placingDetail,
+            },
+        };
+        foreach (var child in new UIElement[] { new StackPanel { Spacing = 2, Children = { number, match } }, keys, call, placing, soundNote }) keypad.Children.Add(child);
         lockedNote.Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"];
         lockedNote.BorderBrush = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"];
         lockedNote.BorderThickness = new Thickness(1);
@@ -180,6 +199,15 @@ public sealed class CallsWindow : Window
         keypad.Opacity = canCall ? 1 : 0.35;
         keypad.IsHitTestVisible = canCall;
         number.IsEnabled = canCall;
+        var calling = s.Calls.Placing;
+        placing.Visibility = calling != null ? Visibility.Visible : Visibility.Collapsed;
+        call.Visibility = calling != null ? Visibility.Collapsed : Visibility.Visible;
+        if (calling != null)
+        {
+            var name = view?.Contacts.FirstOrDefault(c => c.Numbers.Any(n => SameNumber(n.Number, calling)))?.Name;
+            placingTitle.Text = $"Calling {name ?? calling}…";
+            placingDetail.Text = $"Your {s.PhoneName} is starting the call.";
+        }
         UpdateKeypad();
 
         // Why there's nothing to show, if so.

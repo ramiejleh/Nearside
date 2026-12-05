@@ -161,6 +161,8 @@ public sealed record CallsView
     public List<PhoneCall> List { get; init; } = [];
     public string? Ringing { get; init; }
     public string? Pinned { get; init; }
+    /// The number just called from this PC, until the phone shows the call.
+    public string? Placing { get; init; }
 }
 
 public sealed record PhoneCall

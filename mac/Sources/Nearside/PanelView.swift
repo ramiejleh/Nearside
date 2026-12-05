@@ -209,7 +209,7 @@ private struct HeaderButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 4) {
-                Image(systemName: locked ? "lock.fill" : symbol).font(.system(size: locked ? 9.5 : 11, weight: .medium))
+                Image(systemName: symbol).font(.system(size: 11, weight: .medium))
                 if !title.isEmpty { Text(title).font(.system(size: 11.5, weight: .medium)).lineLimit(1).fixedSize() }
             }
             .frame(maxWidth: .infinity)
@@ -221,9 +221,10 @@ private struct HeaderButton: View {
         .buttonStyle(.plain)
         .foregroundStyle(selected ? .primary : .secondary)
         .disabled(!enabled)
-        .opacity(enabled || selected ? (locked ? 0.6 : 1) : 0.45)
+        // Locked looks disabled, but a click still says what it needs and how to get it.
+        .opacity(enabled || selected ? (locked ? 0.45 : 1) : 0.45)
         .onHover { hovering = $0 }
-        .help(locked ? "Needs Wireless debugging" : help)
+        .help(locked ? "\(help) (needs Wireless debugging)" : help)
     }
 }
 
