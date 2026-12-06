@@ -52,6 +52,14 @@ internal static class Demo
                 State = "needsSetup",
                 QrPayload = "WIFI:T:ADB;S:nearside-demo;P:demo-password;;",
                 Settings = new Settings { MirrorNotifications = true, TextMessages = true },
+                // As the engine lists them (SetupFeature.all), for the setup choice.
+                SetupFeatures =
+                [
+                    new("Notifications, with replies", true), new("Text messages", true),
+                    new("Your phone's clipboard as you copy", false), new("Calling from this PC, with the sound here", false),
+                    new("Your phone's apps in windows", false), new("Your phone's Download and Documents", false),
+                    new("Your phone as a webcam", false), new("Connecting over USB", false),
+                ],
                 ClipboardToastHidden = false,
             };
         }
