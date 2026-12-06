@@ -2,74 +2,77 @@ import NearsideCore
 import NearsideMac
 import SwiftUI
 
-/// Setup's choice of how to connect. Wireless debugging is the recommended path (every
-/// feature); the simple path is for people who'd rather not turn on developer options. Both
-/// list every feature, so what the simple one leaves out is plain.
+/// Setup's choice of how to connect, one above the other. The recommended one (Wireless
+/// debugging, every feature) is the prominent card; the other is for people who'd rather not turn
+/// on developer options. Both list only what differs (what both have is in the page's subtitle):
+/// ticked in the recommended card, left out in the other. Plain titles, with
+/// the Wireless debugging part underneath, since the term means little to most people.
 struct SetupPathChoice: View {
     @Binding var simple: Bool
-    private let features = SetupFeature.all(computer: "this Mac")
+    /// What only the recommended setup has.
+    private let extras = SetupFeature.all(computer: "this Mac").filter { !$0.simple }
+    private let columns = [GridItem(.flexible(), alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
-                option(simple: false, title: "With Wireless debugging", badge: "Recommended",
-                       text: "Every feature. Wireless debugging only accepts computers you pair. A few more steps to set up.")
-                option(simple: true, title: "Without Wireless debugging", badge: nil,
-                       text: "The Nearside app on its own, paired with a code. Quick to set up, with fewer features.")
+        VStack(alignment: .leading, spacing: 10) {
+            option(simple: false, title: "Recommended setup",
+                   subtitle: "With Wireless debugging, a developer option on your phone. Every feature, in a few more steps.") {
+                LazyVGrid(columns: columns, alignment: .leading, spacing: 5) {
+                    ForEach(extras) { FeatureLine(name: $0.name, included: true) }
+                }
+            }
+            option(simple: true, title: "Without developer options",
+                   subtitle: "Without Wireless debugging. The Nearside app on its own, paired with a code, without these:") {
+                LazyVGrid(columns: columns, alignment: .leading, spacing: 5) {
+                    ForEach(extras) { FeatureLine(name: $0.name, included: false) }
+                }
             }
             Text("Wireless debugging only accepts computers you pair, and everything stays encrypted on your Wi-Fi. You can switch later in Settings.")
                 .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private func option(simple value: Bool, title: String, badge: String?, text: String) -> some View {
+    private func option(simple value: Bool, title: String, subtitle: String,
+                        @ViewBuilder list: () -> some View) -> some View {
         let chosen = simple == value
+        let recommended = !value
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         return Button { simple = value } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Image(systemName: chosen ? "largecircle.fill.circle" : "circle")
                         .font(.system(size: 16))
                         .foregroundStyle(chosen ? Theme.accent : .secondary)
-                    Text(title).font(.headline)
-                    if let badge {
-                        Text(badge).font(.caption.weight(.semibold))
-                            .padding(.horizontal, 7).padding(.vertical, 2)
-                            .background(Theme.accent.opacity(0.15), in: Capsule())
-                            .foregroundStyle(Theme.accent)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(title).font(recommended ? .title3.weight(.semibold) : .headline)
+                        Text(subtitle).font(.callout).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(features) { feature in
-                        FeatureLine(name: feature.name, included: !value || feature.simple)
-                    }
-                }
-                .padding(.top, 2)
-                Spacer(minLength: 0)
+                list().padding(.leading, 26)
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Color.primary.opacity(chosen ? 0.07 : 0.03), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(chosen ? Theme.accent.opacity(0.7) : Color.primary.opacity(0.08)))
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .padding(recommended ? 16 : 12)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .background(chosen ? Theme.accent.opacity(recommended ? 0.08 : 0.05) : Color.primary.opacity(0.03), in: shape)
+            .overlay(shape.strokeBorder(chosen ? Theme.accent : Color.primary.opacity(0.1), lineWidth: chosen ? 2 : 1))
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }
 
-/// A feature in a setup's list: a green check, or a red cross and struck through.
+/// A feature in a setup's list: a green check, or a grey minus for one it leaves out.
 private struct FeatureLine: View {
     let name: String
     let included: Bool
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: included ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .foregroundStyle(.white, included ? Color.green : Color.red)
+            Image(systemName: included ? "checkmark.circle.fill" : "minus.circle.fill")
+                .foregroundStyle(.white, included ? Color.green : Color.secondary)
                 .font(.system(size: 12))
             Text(name)
-                .strikethrough(!included)
                 .foregroundStyle(included ? .primary : .secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }

@@ -179,6 +179,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.contentView = view
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         window.backgroundColor = dark ? NSColor(white: 0.16, alpha: 1) : .white
+        // The view's own background, so the saved picture isn't transparent (white text on white).
+        view.wantsLayer = true
+        view.layer?.backgroundColor = window.backgroundColor.cgColor
         window.orderFrontRegardless()
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(Double(env["NEARSIDE_TEST_WAIT"] ?? "") ?? 3))

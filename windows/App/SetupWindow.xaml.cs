@@ -130,7 +130,7 @@ public sealed partial class SetupWindow : Window
         (PageTitle.Text, PageSubtitle.Text) = page switch
         {
             Page.Welcome => ("Welcome to Nearside", "Your Android phone and this PC, working together. A one-time setup of about two minutes."),
-            Page.Path => ("How should Nearside connect?", "Both keep everything between your phone and this PC. With Wireless debugging, Nearside can do more."),
+            Page.Path => ("How should Nearside connect?", "Both bring your notifications, texts, calls, contacts, photos and files, and keep everything between your phone and this PC."),
             Page.SimplePair => ("Pair with your phone", "Scan the code with your phone. It stays paired after reboots and Wi-Fi changes."),
             Page.Phone => ("Prepare your phone", "Nearside connects through Android's Wireless debugging, which lives in Developer options."),
             Page.Pair => ("Pair with your phone", "This links your phone and this PC, once. It stays paired after reboots and Wi-Fi changes."),
@@ -294,21 +294,18 @@ public sealed partial class SetupWindow : Window
         if (i > 0) Show(pages[i - 1]);
     }
 
-    /// Two choices side by side: Wireless debugging (recommended) or the simple setup, each with
-    /// every feature, checked or crossed out, so what the simple one leaves out is plain.
+    /// Two choices, one above the other, as on the Mac: the recommended setup (Wireless debugging,
+    /// every feature) as the prominent card, and one without developer options. Both list only what
+    /// differs (what both have is in the page's subtitle): ticked in the first, left out in the second.
     private void BuildPathPage()
     {
-        fullOption = PathOption("With Wireless debugging", "Recommended",
-            "Every feature. Wireless debugging only accepts computers you pair. A few more steps to set up.", false);
-        simpleOption = PathOption("Without Wireless debugging", null,
-            "The Nearside app on its own, paired with a code. Quick to set up, with fewer features.", true);
-        var row = new Grid { ColumnSpacing = 12 };
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        Grid.SetColumn(simpleOption, 1);
-        row.Children.Add(fullOption);
-        row.Children.Add(simpleOption);
-        PathPage.Children.Add(row);
+        var extras = EngineHost.Current.SetupFeatures.Where(f => !f.Simple).Select(f => f.Name).ToList();
+        fullOption = PathOption("Recommended setup",
+            "With Wireless debugging, a developer option on your phone. Every feature, in a few more steps.", false, extras);
+        simpleOption = PathOption("Without developer options",
+            "Without Wireless debugging. The Nearside app on its own, paired with a code, without these:", true, extras);
+        PathPage.Children.Add(fullOption);
+        PathPage.Children.Add(simpleOption);
         PathPage.Children.Add(new TextBlock
         {
             Text = "Wireless debugging only accepts computers you pair, and everything stays encrypted on your Wi-Fi. You can switch later in Settings.",
@@ -317,67 +314,70 @@ public sealed partial class SetupWindow : Window
         MarkPath();
     }
 
-    private Border PathOption(string title, string? badge, string text, bool isSimple)
+    private Border PathOption(string title, string subtitle, bool isSimple, List<string> features)
     {
-        var heading = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        heading.Children.Add(new TextBlock { Text = title, FontSize = 15, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-        if (badge != null)
+        var recommended = !isSimple;
+        var words = new StackPanel { Spacing = 3 };
+        words.Children.Add(new TextBlock { Text = title, FontSize = recommended ? 18 : 15, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        words.Children.Add(new TextBlock { Text = subtitle, FontSize = 13, Foreground = Blocks.Secondary, TextWrapping = TextWrapping.Wrap });
+        var radio = new FontIcon { Glyph = "\uECCA", FontSize = 16, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, recommended ? 4 : 2, 0, 0) };
+        var heading = new Grid { ColumnSpacing = 10 };
+        heading.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        heading.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        Grid.SetColumn(words, 1);
+        heading.Children.Add(radio);
+        heading.Children.Add(words);
+        // Two columns, filled row by row.
+        var list = new Grid { ColumnSpacing = 16, RowSpacing = 5, Margin = new Thickness(26, 0, 0, 0) };
+        list.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        list.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        for (var i = 0; i < features.Count; i++)
         {
-            heading.Children.Add(new Border
-            {
-                CornerRadius = new CornerRadius(8), Padding = new Thickness(7, 1, 7, 2), VerticalAlignment = VerticalAlignment.Center,
-                Background = (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"],
-                Child = new TextBlock { Text = badge, FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-                    Foreground = (Brush)Application.Current.Resources["TextOnAccentFillColorPrimaryBrush"] },
-            });
+            if (i % 2 == 0) list.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var line = FeatureLine(features[i], included: recommended);
+            Grid.SetRow(line, i / 2);
+            Grid.SetColumn(line, i % 2);
+            list.Children.Add(line);
         }
-        var body = new StackPanel { Spacing = 6 };
-        body.Children.Add(heading);
-        body.Children.Add(new TextBlock { Text = text, FontSize = 13, Foreground = Blocks.Secondary, TextWrapping = TextWrapping.Wrap });
-        var list = new StackPanel { Spacing = 4, Margin = new Thickness(0, 4, 0, 0) };
-        foreach (var feature in EngineHost.Current.SetupFeatures) list.Children.Add(FeatureLine(feature.Name, !isSimple || feature.Simple));
-        body.Children.Add(list);
+        var body = new StackPanel { Spacing = 10, Children = { heading, list } };
         var card = new Border
         {
-            Padding = new Thickness(16), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1.5),
+            Padding = new Thickness(recommended ? 18 : 14), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1),
             Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"], Child = body,
-            VerticalAlignment = VerticalAlignment.Stretch,
         };
         var button = new Button
         {
             Content = card, Padding = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Stretch,
-            HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
-            VerticalContentAlignment = VerticalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), BorderThickness = new Thickness(0),
         };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, title);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, $"{title}. {subtitle}");
         button.Click += (_, _) =>
         {
             simple = isSimple;
             MarkPath();
             Show(page); // the dots follow the chosen path
         };
-        return new Border { Child = button };
+        return new Border { Child = button, Tag = radio };
     }
 
-    /// A feature in a setup's list: a green check, or a red cross and struck through.
+    /// A feature in a setup's list: a green check, or a grey minus for one it leaves out.
     private static FrameworkElement FeatureLine(string name, bool included)
     {
         var mark = new Grid { Width = 14, Height = 14, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 0, 0) };
         mark.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse
         {
-            Fill = new SolidColorBrush(included ? Windows.UI.Color.FromArgb(255, 0x2E, 0xA0, 0x43) : Windows.UI.Color.FromArgb(255, 0xD1, 0x34, 0x38)),
+            Fill = included ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 0x2E, 0xA0, 0x43)) : Blocks.Secondary,
         });
         mark.Children.Add(new FontIcon
         {
-            Glyph = included ? "\uE73E" : "\uE711", FontSize = 8, Foreground = new SolidColorBrush(Microsoft.UI.Colors.White),
+            Glyph = included ? "\uE73E" : "\uE738", FontSize = 8, Foreground = new SolidColorBrush(Microsoft.UI.Colors.White),
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
         });
         var label = new TextBlock
         {
             Text = name, FontSize = 12, TextWrapping = TextWrapping.Wrap,
             Foreground = included ? (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"] : Blocks.Secondary,
-            TextDecorations = included ? Windows.UI.Text.TextDecorations.None : Windows.UI.Text.TextDecorations.Strikethrough,
         };
         var line = new Grid { ColumnSpacing = 7 };
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -395,7 +395,14 @@ public sealed partial class SetupWindow : Window
         {
             if (option?.Child is Button { Content: Border card })
             {
-                card.BorderBrush = isSimple == simple ? Blocks.Accent : (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"];
+                var chosen = isSimple == simple;
+                card.BorderBrush = chosen ? Blocks.Accent : (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"];
+                card.BorderThickness = new Thickness(chosen ? 2 : 1);
+                if (option.Tag is FontIcon radio)
+                {
+                    radio.Glyph = chosen ? "\uECCB" : "\uECCA"; // filled radio, or empty
+                    radio.Foreground = chosen ? Blocks.Accent : Blocks.Secondary;
+                }
             }
         }
     }
