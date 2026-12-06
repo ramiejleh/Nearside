@@ -82,7 +82,7 @@ public sealed partial class SetupWindow : Window
     {
         var hwnd = Microsoft.UI.Win32Interop.GetWindowFromWindowId(AppWindow.Id);
         var scale = Win32.GetDpiForWindow(hwnd) / 96.0;
-        AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(620 * scale), (int)(600 * scale)));
+        AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(640 * scale), (int)(680 * scale)));
         var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         AppWindow.Move(new Windows.Graphics.PointInt32(area.X + (area.Width - AppWindow.Size.Width) / 2,
                                                          area.Y + (area.Height - AppWindow.Size.Height) / 2));
@@ -342,7 +342,7 @@ public sealed partial class SetupWindow : Window
         var body = new StackPanel { Spacing = 10, Children = { heading, list } };
         var card = new Border
         {
-            Padding = new Thickness(recommended ? 18 : 14), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1),
+            Padding = new Thickness(recommended ? 16 : 12), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1),
             Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"], Child = body,
         };
         var button = new Button
