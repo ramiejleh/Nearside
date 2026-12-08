@@ -4,12 +4,16 @@ package dev.nearside.helper.display
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
+import android.content.ComponentName
+import android.content.pm.ActivityInfo
 import android.content.pm.ResolveInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.Drawable
+import android.util.DisplayMetrics
 import android.util.Base64
 import dev.nearside.helper.FakeContext
 import dev.nearside.helper.Log
@@ -70,58 +74,71 @@ object AppCatalog {
      * others come as drawn, transparent around their shape. An app whose icon can't be drawn gets
      * a placeholder: a coloured square with the usual app mark.
      *
-     * One icon at a time, and each is noted in [DRAWING] while it's drawn: some themed icons
-     * (Samsung's, #5) crash the whole helper, which no catch can stop. The next helper finds the
-     * note and gives that app the placeholder from then on, until the app updates.
+     * Some themed icons (Samsung's, #5) crash the process that draws them, beyond any catch. So
+     * [IconWorker], a process of its own, draws them: a crash ends only the worker, and that app
+     * gets the placeholder from then on, until it updates. Should the worker not start, the
+     * helper draws them itself, noting each in [DRAWING] while it's drawn so that the next helper
+     * can skip one that crashed it.
      */
     @Synchronized
     fun icons(ids: List<String>): JSONObject {
         val wanted = ids.toSet()
-        val icons = JSONArray()
-        for (info in launchable()) {
-            val a = info.activityInfo
-            val id = "${a.packageName}/${a.name}"
-            if (id !in wanted) continue
-            val ver = version(a.packageName)
-            val key = "$id@$ver"
-            val drawn = if (key in skipped) null else runCatching {
-                runCatching { DRAWING.writeText(key) }
-                draw(info)
+        val apps = launchable().map { it.activityInfo }.filter { "${it.packageName}/${it.name}" in wanted }
+            .associateBy { "${it.packageName}/${it.name}" }
+        val versions = apps.mapValues { version(it.value.packageName) }
+        val toDraw = apps.keys.filter { "$it@${versions[it]}" !in skipped }
+        val drawn = IconWorker.draw(toDraw)?.let { result ->
+            for (id in result.crashed) skip("$id@${versions[id]}", "it crashed the icon worker")
+            result.icons
+        } ?: toDraw.associateWith { id ->
+            runCatching {
+                runCatching { DRAWING.writeText("$id@${versions[id]}") }
+                draw(apps.getValue(id))
             }.onFailure { Log.d("icon for $id failed: $it") }.getOrNull()
-            val (png, adaptive) = drawn ?: (placeholder(a.packageName) to true)
-            icons.put(JSONObject().put("id", id).put("ver", ver).put("adaptive", adaptive)
+        }.also { runCatching { DRAWING.delete() } }
+        val icons = JSONArray()
+        for ((id, a) in apps) {
+            val (png, adaptive) = drawn[id] ?: (placeholder(a.packageName) to true)
+            icons.put(JSONObject().put("id", id).put("ver", versions[id]).put("adaptive", adaptive)
                 .put("png", Base64.encodeToString(png, Base64.NO_WRAP)))
         }
-        runCatching { DRAWING.delete() }
         return JSONObject().put("t", "display-icons").put("icons", icons)
     }
 
-    /** The icon being drawn (`pkg/activity@version`), there only while it's drawn. */
+    /** The icon the helper is drawing itself (`pkg/activity@version`), there only meanwhile. */
     private val DRAWING = File("/data/local/tmp/${dev.nearside.Ids.HELPER}-icons/drawing")
 
-    /** Icons that crashed a helper (`pkg/activity@version`, one a line): drawn as placeholders. */
+    /** Icons that crashed what drew them (`pkg/activity@version`, one a line): placeholders. */
     private val SKIPPED = File("/data/local/tmp/${dev.nearside.Ids.HELPER}-icons/skipped")
 
-    private val skipped: Set<String> by lazy {
+    private val skipped: MutableSet<String> by lazy {
         val known = runCatching { SKIPPED.readLines().filter { it.isNotBlank() } }.getOrDefault(emptyList()).toMutableSet()
-        val crashed = runCatching { DRAWING.readText().trim() }.getOrNull()
-        if (!crashed.isNullOrEmpty()) {
-            Log.d("the last helper stopped while drawing the icon of $crashed: a placeholder from now on")
-            known += crashed
-            runCatching {
-                SKIPPED.parentFile?.mkdirs()
-                SKIPPED.writeText(known.joinToString("\n", postfix = "\n"))
-                DRAWING.delete()
-            }
-        } else {
-            DRAWING.parentFile?.mkdirs()
-        }
+        SKIPPED.parentFile?.mkdirs()
         if (known.isNotEmpty()) Log.d("icons drawn as placeholders: ${known.joinToString()}")
-        known
+        known.also { set ->
+            runCatching { DRAWING.readText().trim() }.getOrNull()?.takeIf { it.isNotEmpty() }?.let {
+                runCatching { DRAWING.delete() }
+                set += it
+                save(set, it, "the last helper stopped while drawing it")
+            }
+        }
     }
 
-    private fun draw(info: ResolveInfo): Pair<ByteArray, Boolean> {
-        val drawable = info.loadIcon(pm)
+    private fun skip(key: String, why: String) {
+        if (skipped.add(key)) save(skipped, key, why)
+    }
+
+    private fun save(set: Set<String>, key: String, why: String) {
+        Log.d("the icon of $key: a placeholder from now on, as $why")
+        runCatching { SKIPPED.writeText(set.joinToString("\n", postfix = "\n")) }
+    }
+
+    /** An app's icon by its `pkg/activity` id (in [IconWorker]). */
+    fun draw(id: String): Pair<ByteArray, Boolean> =
+        draw(pm.getActivityInfo(ComponentName.unflattenFromString(id) ?: error("not an app: $id"), 0))
+
+    private fun draw(a: ActivityInfo): Pair<ByteArray, Boolean> {
+        val drawable = unthemed(a) ?: a.loadIcon(pm)
         val bitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val adaptive = drawable is AdaptiveIconDrawable
@@ -138,6 +155,17 @@ object AppCatalog {
         }
         return png(bitmap) to adaptive
     }
+
+    /**
+     * The icon as the app itself ships it, read from its resources. The usual way (loadIcon) goes
+     * through the phone's icon themes, and on Samsung phones through their themes' own drawing
+     * code, which can crash outside a real app (#5); this skips it. Null if the app has no icon
+     * resource or it can't be read, and then [draw] asks the usual way.
+     */
+    private fun unthemed(a: ActivityInfo): Drawable? = runCatching {
+        val res = a.iconResource.takeIf { it != 0 } ?: return null
+        pm.getResourcesForApplication(a.applicationInfo).getDrawableForDensity(res, DisplayMetrics.DENSITY_XXXHIGH, null)
+    }.getOrNull()
 
     /** Muted colours for placeholders, one per app (by its package), so neighbours differ. */
     private val PLACEHOLDER_COLOURS = intArrayOf(

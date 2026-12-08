@@ -421,7 +421,7 @@ object Main {
     }
 
     @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
-    private fun setProcessName(name: String) {
+    internal fun setProcessName(name: String) {
         // Makes the helper findable with `ps -A | grep nearside-helper`.
         runCatching {
             android.os.Process::class.java.getDeclaredMethod("setArgV0", String::class.java).invoke(null, name)
