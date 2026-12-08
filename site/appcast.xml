@@ -8,6 +8,17 @@
     <language>en</language>
     <!-- releases: newest first -->
     <item>
+      <title>Nearside 0.9.5</title>
+      <pubDate>Tue, 08 Dec 2026 20:38:10 +0000</pubDate>
+      <sparkle:version>415</sparkle:version>
+      <sparkle:shortVersionString>0.9.5</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul>
+<li><b>Opening phone apps:</b> on some phones, mostly Samsung phones with a theme, one app's icon stopped Nearside on the phone, so the connection dropped every time you opened your phone's apps. That app now gets a plain placeholder icon, and everything else works as before.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/ramiejleh/Nearside/releases/download/v0.9.5/Nearside-0.9.5.zip" type="application/octet-stream" sparkle:edSignature="9dHzPv+mWE9WR6WrieEDMwAh3SopCOUBWw4UL/AOXItr5uo4lxMLaNvMrSkP+SKlyS36c+Ahfb/+UgD7Nfm/Dw==" length="5634934"/>
+    </item>
+    <item>
       <title>Nearside 0.9.4</title>
       <pubDate>Tue, 08 Dec 2026 17:39:19 +0000</pubDate>
       <sparkle:version>413</sparkle:version>
