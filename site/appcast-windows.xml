@@ -8,6 +8,18 @@
     <language>en</language>
     <!-- releases: newest first -->
     <item>
+      <title>Nearside 0.9.4</title>
+      <pubDate>Tue, 08 Dec 2026 17:48:08 GMT</pubDate>
+      <sparkle:version>413</sparkle:version>
+      <sparkle:shortVersionString>0.9.4</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>10.0.22000</sparkle:minimumSystemVersion>
+      <description><![CDATA[<style>:root{color-scheme:light dark}body{font:13px 'Segoe UI',sans-serif;margin:12px 16px;background:Canvas;color:CanvasText}ul{padding-left:18px;margin:0}li{margin:5px 0;line-height:1.4}</style><ul>
+<li><b>Phones with many notifications:</b> Nearside no longer closes a few seconds after connecting to a phone with a long list of notifications. The panel shows the newest 50, and says how many more are on the phone.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/ramiejleh/Nearside/releases/download/v0.9.4/Nearside-0.9.4-arm64.exe" sparkle:os="windows-arm64" sparkle:installerArguments="/SILENT /SP- /NOCANCEL /RELAUNCH" type="application/octet-stream" sparkle:edSignature="ocMZu7Nqz8B77VwGdgEarna63HLaAHXwRMYCmie1V4pixQ6cn16uU3zbTqV6Ea6FbFOaPw4l/e+pheHxc0u/AQ==" length="98428743"/>
+      <enclosure url="https://github.com/ramiejleh/Nearside/releases/download/v0.9.4/Nearside-0.9.4-x64.exe" sparkle:os="windows-x64" sparkle:installerArguments="/SILENT /SP- /NOCANCEL /RELAUNCH" type="application/octet-stream" sparkle:edSignature="PfJCeijig0rwjIRPIrps7u74OGwFCJcw9vsxPWx3XR77vq/BGrkpdllMBwaUa1oi0mbl9YjsdxyauIY3DafiCg==" length="117668276"/>
+    </item>
+    <item>
       <title>Nearside 0.9.3</title>
       <pubDate>Sun, 06 Dec 2026 21:47:35 GMT</pubDate>
       <sparkle:version>411</sparkle:version>
