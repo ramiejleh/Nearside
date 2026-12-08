@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.pm.ResolveInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.util.Base64
 import dev.nearside.helper.FakeContext
@@ -14,6 +16,7 @@ import dev.nearside.helper.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.io.File
 
 object AppCatalog {
     const val ICON_PX = 192
@@ -64,8 +67,14 @@ object AppCatalog {
     /**
      * Icons for `pkg/activity` ids, as [ICON_PX] px PNGs (base64). Adaptive icons come full-bleed
      * and unmasked (`adaptive`: true) so the Mac can give them its own rounded-square shape;
-     * others come as drawn, transparent around their shape.
+     * others come as drawn, transparent around their shape. An app whose icon can't be drawn gets
+     * a placeholder: a coloured square with the usual app mark.
+     *
+     * One icon at a time, and each is noted in [DRAWING] while it's drawn: some themed icons
+     * (Samsung's, #5) crash the whole helper, which no catch can stop. The next helper finds the
+     * note and gives that app the placeholder from then on, until the app updates.
      */
+    @Synchronized
     fun icons(ids: List<String>): JSONObject {
         val wanted = ids.toSet()
         val icons = JSONArray()
@@ -73,30 +82,95 @@ object AppCatalog {
             val a = info.activityInfo
             val id = "${a.packageName}/${a.name}"
             if (id !in wanted) continue
-            runCatching {
-                val drawable = info.loadIcon(pm)
-                val bitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888)
-                val canvas = Canvas(bitmap)
-                val adaptive = drawable is AdaptiveIconDrawable
-                if (drawable is AdaptiveIconDrawable) {
-                    // The layers are 1.5× the icon, centred; the masked area is the icon's bounds.
-                    val inset = ICON_PX / 4
-                    for (layer in listOfNotNull(drawable.background, drawable.foreground)) {
-                        layer.setBounds(-inset, -inset, ICON_PX + inset, ICON_PX + inset)
-                        layer.draw(canvas)
-                    }
-                } else {
-                    drawable.setBounds(0, 0, ICON_PX, ICON_PX)
-                    drawable.draw(canvas)
-                }
-                val png = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
-                bitmap.recycle()
-                icons.put(JSONObject().put("id", id).put("ver", version(a.packageName)).put("adaptive", adaptive)
-                    .put("png", Base64.encodeToString(png, Base64.NO_WRAP)))
-            }.onFailure { Log.d("icon for $id failed: $it") }
+            val ver = version(a.packageName)
+            val key = "$id@$ver"
+            val drawn = if (key in skipped) null else runCatching {
+                runCatching { DRAWING.writeText(key) }
+                draw(info)
+            }.onFailure { Log.d("icon for $id failed: $it") }.getOrNull()
+            val (png, adaptive) = drawn ?: (placeholder(a.packageName) to true)
+            icons.put(JSONObject().put("id", id).put("ver", ver).put("adaptive", adaptive)
+                .put("png", Base64.encodeToString(png, Base64.NO_WRAP)))
         }
+        runCatching { DRAWING.delete() }
         return JSONObject().put("t", "display-icons").put("icons", icons)
     }
+
+    /** The icon being drawn (`pkg/activity@version`), there only while it's drawn. */
+    private val DRAWING = File("/data/local/tmp/${dev.nearside.Ids.HELPER}-icons/drawing")
+
+    /** Icons that crashed a helper (`pkg/activity@version`, one a line): drawn as placeholders. */
+    private val SKIPPED = File("/data/local/tmp/${dev.nearside.Ids.HELPER}-icons/skipped")
+
+    private val skipped: Set<String> by lazy {
+        val known = runCatching { SKIPPED.readLines().filter { it.isNotBlank() } }.getOrDefault(emptyList()).toMutableSet()
+        val crashed = runCatching { DRAWING.readText().trim() }.getOrNull()
+        if (!crashed.isNullOrEmpty()) {
+            Log.d("the last helper stopped while drawing the icon of $crashed: a placeholder from now on")
+            known += crashed
+            runCatching {
+                SKIPPED.parentFile?.mkdirs()
+                SKIPPED.writeText(known.joinToString("\n", postfix = "\n"))
+                DRAWING.delete()
+            }
+        } else {
+            DRAWING.parentFile?.mkdirs()
+        }
+        if (known.isNotEmpty()) Log.d("icons drawn as placeholders: ${known.joinToString()}")
+        known
+    }
+
+    private fun draw(info: ResolveInfo): Pair<ByteArray, Boolean> {
+        val drawable = info.loadIcon(pm)
+        val bitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val adaptive = drawable is AdaptiveIconDrawable
+        if (drawable is AdaptiveIconDrawable) {
+            // The layers are 1.5× the icon, centred; the masked area is the icon's bounds.
+            val inset = ICON_PX / 4
+            for (layer in listOfNotNull(drawable.background, drawable.foreground)) {
+                layer.setBounds(-inset, -inset, ICON_PX + inset, ICON_PX + inset)
+                layer.draw(canvas)
+            }
+        } else {
+            drawable.setBounds(0, 0, ICON_PX, ICON_PX)
+            drawable.draw(canvas)
+        }
+        return png(bitmap) to adaptive
+    }
+
+    /** Muted colours for placeholders, one per app (by its package), so neighbours differ. */
+    private val PLACEHOLDER_COLOURS = intArrayOf(
+        0xFF5B6B8C.toInt(), 0xFF6B7F5E.toInt(), 0xFF8C6B5B.toInt(), 0xFF7A5E8C.toInt(),
+        0xFF5E7F7F.toInt(), 0xFF8C5E6E.toInt(), 0xFF6E6E6E.toInt(), 0xFF8C7A4F.toInt(),
+    )
+
+    /**
+     * A full-bleed coloured square with four small rounded squares on it, the usual mark for an
+     * app: shaped by the computer like any adaptive icon. No letter: the helper, as the shell
+     * user, can't read the system's font list, so drawing text would fail.
+     */
+    private fun placeholder(pkg: String): ByteArray {
+        val bitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(PLACEHOLDER_COLOURS[Math.floorMod(pkg.hashCode(), PLACEHOLDER_COLOURS.size)])
+        runCatching {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(220, 255, 255, 255) }
+            val cell = ICON_PX * 0.15f
+            val gap = ICON_PX * 0.06f
+            val start = (ICON_PX - 2 * cell - gap) / 2
+            for (row in 0..1) for (col in 0..1) {
+                val x = start + col * (cell + gap)
+                val y = start + row * (cell + gap)
+                canvas.drawRoundRect(x, y, x + cell, y + cell, cell * 0.28f, cell * 0.28f, paint)
+            }
+        }
+        return png(bitmap)
+    }
+
+    private fun png(bitmap: Bitmap): ByteArray =
+        ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+            .also { bitmap.recycle() }
 
     /**
      * The phone's status-bar height in dp. Some apps (Instagram) leave that much empty at the top
