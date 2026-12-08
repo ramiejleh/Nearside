@@ -22,8 +22,23 @@ public partial class App : Application
     {
         InitializeComponent();
         DispatcherShutdownMode = DispatcherShutdownMode.OnExplicitShutdown;
-        UnhandledException += (_, e) => Log.Error($"unhandled: {e.Exception}");
+        UnhandledException += (_, e) =>
+        {
+            // A layout that never settles (#4): WinUI gives up on that pass, and the app can go on,
+            // so it isn't ended for it. Logged the first time and every 50th after.
+            if (e.Exception is LayoutCycleException || e.Exception.HResult == LayoutCycle)
+            {
+                e.Handled = true;
+                if (layoutCycles++ % 50 == 0) Log.Error($"layout cycle ({layoutCycles} so far), carried on: {e.Exception}");
+                return;
+            }
+            Log.Error($"unhandled: {e.Exception}");
+        };
     }
+
+    /// E_LAYOUTCYCLE, should the exception arrive without its own type.
+    private const int LayoutCycle = unchecked((int)0x802B0014);
+    private int layoutCycles;
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {

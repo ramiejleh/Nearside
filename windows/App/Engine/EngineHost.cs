@@ -19,6 +19,7 @@ public static unsafe class EngineHost
     private static DispatcherQueue? queue;
     private static NativeWait? wake;
     private static DispatcherQueueTimer? ticker;
+    private static DispatcherQueueTimer? testNotes;
     private static int wakes;
     private static string lastState = "";
 
@@ -35,6 +36,21 @@ public static unsafe class EngineHost
         if (away) Current = Current with { State = "searching", InUseOn = "MacBook Pro", PhoneStatus = null };
         if (muted) Current = Current with { MutedIndefinitely = false, MutedUntil = DateTimeOffset.Now.AddHours(2).ToUnixTimeMilliseconds() };
         Changed?.Invoke(Current);
+        // Test hook: NEARSIDE_TEST_NOTES=n sends n notifications 3 seconds in, as a phone with many
+        // does on connecting.
+        if (int.TryParse(Environment.GetEnvironmentVariable("NEARSIDE_TEST_NOTES"), out var many) && many > 0)
+        {
+            testNotes = queue.CreateTimer();
+            testNotes.Interval = TimeSpan.FromSeconds(3);
+            testNotes.IsRepeating = false;
+            testNotes.Tick += (_, _) =>
+            {
+                Current = Current with { Notifications = Demo.ManyNotes(many) };
+                Log.Info($"test: {many} notifications");
+                Changed?.Invoke(Current);
+            };
+            testNotes.Start();
+        }
     }
 
     public static void Start(DispatcherQueue uiQueue, string? apkPath)

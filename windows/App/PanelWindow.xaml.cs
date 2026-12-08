@@ -103,13 +103,13 @@ public sealed partial class PanelWindow : Window
         var started = System.Diagnostics.Stopwatch.StartNew();
         highlighted = [.. EngineHost.Current.Unseen];
         EngineHost.Command("markAllSeen");
+        IsShown = true; // before drawing: the notification cards are drawn only while it's shown
         Render(EngineHost.Current);
         var rendered = started.ElapsedMilliseconds;
         EngineHost.Command("panelOpen", new { open = true }); // the phone's recent photos, while it's open
         AppWindow.Show();
         Activate();
         Win32.SetForegroundWindow(hwnd);
-        IsShown = true;
         clock.Start();
         Log.Info($"panel shown in {started.ElapsedMilliseconds} ms (drawing its contents: {rendered} ms)");
     }
@@ -289,7 +289,9 @@ public sealed partial class PanelWindow : Window
             return;
         }
         if (!onClipboard) EmptyHistory.Visibility = Visibility.Collapsed;
-        notificationList.Render(s);
+        // Cards only while the panel is shown: a phone can send a hundred notifications on
+        // connecting (#4), and the hidden panel needn't lay them out.
+        if (IsShown) notificationList.Render(s);
         if (!onClipboard) return;
 
         var query = SearchBox.Text.Trim();

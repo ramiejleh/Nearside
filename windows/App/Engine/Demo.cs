@@ -23,6 +23,33 @@ internal static class Demo
         return System.Text.Json.JsonSerializer.Serialize(new { e = "photoFetched", id, @for = command.GetProperty("for").GetString(), path });
     }
 
+    /// Test hook (NEARSIDE_TEST_NOTES=n): n made-up notifications, as a phone with many sends them on
+    /// connecting. Short, long and unbroken texts, with and without buttons and a reply.
+    public static List<PhoneNote> ManyNotes(int count)
+    {
+        string[] apps = ["Chat", "Mail", "Calendar", "Parcels", "Daily News", "Bank", "Photos", "Weather"];
+        string[] texts =
+        [
+            "See you soon",
+            "Running ten minutes late, save me a seat. The train is stuck outside the station and nobody knows for how long.",
+            string.Join(" ", Enumerable.Repeat("A long message that keeps going for several lines, as group chats and newsletters do.", 12)),
+            "https://example.com/a/very/long/link/without/any/spaces/that/has/to/break/somewhere/" + new string('x', 120),
+        ];
+        var now = DateTimeOffset.Now.ToUnixTimeMilliseconds();
+        return Enumerable.Range(0, count).Select(i =>
+        {
+            var app = apps[i % apps.Length];
+            List<NoteAction> actions = (i % 3) switch
+            {
+                0 => [new("Reply", true), new("Mark as read", false)],
+                1 => [new("Archive", false), new("Delete", false), new("Snooze for one hour", false)],
+                _ => [],
+            };
+            return new PhoneNote($"many{i}", $"com.example.{app.ToLowerInvariant().Replace(' ', '.')}", app,
+                $"{app} notification {i + 1}", texts[i % texts.Length], now - i * 60_000L, actions);
+        }).ToList();
+    }
+
     public static IEnumerable<(string Name, string Json)> Apps()
     {
         string[] names = ["Calendar", "Camera", "Chrome", "Clock", "Contacts", "Drive", "Files", "Fit", "Gmail", "Keep", "Maps",
