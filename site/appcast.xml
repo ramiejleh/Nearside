@@ -8,6 +8,17 @@
     <language>en</language>
     <!-- releases: newest first -->
     <item>
+      <title>Nearside 0.9.6</title>
+      <pubDate>Tue, 08 Dec 2026 21:09:04 +0000</pubDate>
+      <sparkle:version>417</sparkle:version>
+      <sparkle:shortVersionString>0.9.6</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul>
+<li><b>Opening phone apps, more reliably:</b> Nearside now reads each app's icon as the app ships it, without the phone's icon theme, so a theme can no longer stop Nearside on the phone. If an icon still can't be drawn, that app gets a plain placeholder and the connection stays up.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/ramiejleh/Nearside/releases/download/v0.9.6/Nearside-0.9.6.zip" type="application/octet-stream" sparkle:edSignature="DsaRsItB901C4jvq0aOY+FcUBqux4Pk0EKpGYbBV+bdeKdMZ3idvfvCR3OXTiZJ4R9cCRf5wo711EdnAmKbGAg==" length="5640126"/>
+    </item>
+    <item>
       <title>Nearside 0.9.5</title>
       <pubDate>Tue, 08 Dec 2026 20:38:10 +0000</pubDate>
       <sparkle:version>415</sparkle:version>

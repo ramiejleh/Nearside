@@ -8,6 +8,18 @@
     <language>en</language>
     <!-- releases: newest first -->
     <item>
+      <title>Nearside 0.9.6</title>
+      <pubDate>Tue, 08 Dec 2026 21:17:33 GMT</pubDate>
+      <sparkle:version>417</sparkle:version>
+      <sparkle:shortVersionString>0.9.6</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>10.0.22000</sparkle:minimumSystemVersion>
+      <description><![CDATA[<style>:root{color-scheme:light dark}body{font:13px 'Segoe UI',sans-serif;margin:12px 16px;background:Canvas;color:CanvasText}ul{padding-left:18px;margin:0}li{margin:5px 0;line-height:1.4}</style><ul>
+<li><b>Opening phone apps, more reliably:</b> Nearside now reads each app's icon as the app ships it, without the phone's icon theme, so a theme can no longer stop Nearside on the phone. If an icon still can't be drawn, that app gets a plain placeholder and the connection stays up.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/ramiejleh/Nearside/releases/download/v0.9.6/Nearside-0.9.6-arm64.exe" sparkle:os="windows-arm64" sparkle:installerArguments="/SILENT /SP- /NOCANCEL /RELAUNCH" type="application/octet-stream" sparkle:edSignature="uT8pN2ttqQvCFukg0ek/Jf4q6y5vc/7xcUAEJapUSFMmcroiWyCGC2sMtHQxlIr+MJ/Sf+lMKiWLXHxaeZKmCg==" length="98434294"/>
+      <enclosure url="https://github.com/ramiejleh/Nearside/releases/download/v0.9.6/Nearside-0.9.6-x64.exe" sparkle:os="windows-x64" sparkle:installerArguments="/SILENT /SP- /NOCANCEL /RELAUNCH" type="application/octet-stream" sparkle:edSignature="EXBcGzizmvWTCcpLyDbk1D4ImDBLAYVUY0j6q68treWKuAGFtEHO64mJO0/YuRC2ddWKEmmvLvMyfZuFTNxXAQ==" length="117675325"/>
+    </item>
+    <item>
       <title>Nearside 0.9.5</title>
       <pubDate>Tue, 08 Dec 2026 20:50:37 GMT</pubDate>
       <sparkle:version>415</sparkle:version>
