@@ -13,6 +13,7 @@ whether it worked or not. Each report becomes a row here, with your name if you'
 | Phone | Android | Computer | Clipboard | Notifications | Text messages | Files | Phone apps in windows | Computer's mic in apps | Calls | Webcam | USB | Reported by |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Google Pixel 9 Pro | 17 beta (API 37) | Mac (macOS 27), Windows 11 | Works | Works | Works | Works | Works | Works | Works | Works | Works | Maintainer |
+| Google Pixel 8 Pro | 17 | Mac (macOS 15) | Works | Works | Works | Works | Works | Works | Works | Not tried | Not tried | [cnmnzo](https://github.com/cnmnzo) ([#6](https://github.com/ramiejleh/Nearside/issues/6)) |
 
 **Works**: everything in that feature did what the [feature list](features.md) says.
 **Partly**: some of it worked; the notes below say what didn't. **No**: it didn't work.

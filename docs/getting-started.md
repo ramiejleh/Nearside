@@ -113,7 +113,7 @@ Wi-Fi and over USB. Nothing else has been tested yet: other phones, Android 11 t
 26, Intel Macs and Arm PCs may work, or may not.
 
 **Phones:** the [device matrix](devices.md) lists every phone tried so far, feature by feature;
-for now that's the Pixel 9 Pro. Tried another?
+for now, two Pixels. Tried another?
 [Send a device report](https://github.com/ramiejleh/Nearside/issues/new?template=device_report.yml),
 whether it worked or not, and it becomes a row there.
 

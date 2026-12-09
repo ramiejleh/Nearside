@@ -36,8 +36,8 @@ body:
     id: nearside
     attributes:
       label: Nearside version
-      description: Settings → General, at the bottom.
-      placeholder: 0.9.0
+      description: The version of Nearside on your Mac or PC, in its Settings → General ("Nearside 0.9.6"). Not the version of the app on your phone.
+      placeholder: 0.9.6
   - type: dropdown
     id: setup
     attributes:
