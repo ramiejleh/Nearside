@@ -67,9 +67,17 @@ public sealed unsafe partial class CameraFeed : IDisposable
         else if (!on) feed.Stop();
     }
 
+    /// Virtual cameras (MFCreateVirtualCamera) came with Windows 11: on Windows 10 the DLL can't load.
+    public static bool Supported => OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
+
     /// Makes the camera appear to this user's apps (if the installer put the DLL in place).
     public void Start()
     {
+        if (!Supported)
+        {
+            Log.Info("camera: needs Windows 11");
+            return;
+        }
         if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "NearsideCamera.dll")))
         {
             Log.Info("camera: not installed");

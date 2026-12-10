@@ -9,7 +9,7 @@ Installing Nearside, choosing a setup, and building it from source. What each fe
 | | |
 |---|---|
 | **Mac** | macOS 14 Sonoma or later |
-| **PC** | Windows 11 (x64 or Arm) |
+| **PC** | Windows 11, or Windows 10 22H2 (x64 or Arm; [untested, no webcam](#windows-10)) |
 | **Phone** | Android 11 or later, on the same Wi-Fi network (or plugged in by USB once paired) |
 
 ## Install
@@ -136,6 +136,21 @@ whether it worked or not, and it becomes a row there.
 | Calls window: contacts, recent calls, calling | Tested | Tested | New in 0.9 |
 | Phone-app windows at 90 or 120 frames a second | Not yet | Not yet | Android 14 or later |
 | Muting notifications, the Notifications tab | Not yet | Not yet | New |
+
+### Windows 10
+
+Nearside installs on **Windows 10 22H2** (x64 or Arm), but it **hasn't been tested there yet**.
+If you try it,
+[send a device report](https://github.com/ramiejleh/Nearside/issues/new?template=device_report.yml),
+whether it worked or not. Compared with Windows 11:
+
+- **No webcam.** Windows 10 has no virtual cameras, so the phone camera can't show up in other
+  apps. Settings shows it as "Needs Windows 11". Everything else is the same as on Windows 11.
+- **It looks a little different.** Windows have a plain background instead of Windows 11's Mica,
+  and a few icons may look different.
+- **No support from Microsoft.** Windows 10 22H2 no longer gets updates from Microsoft, and .NET
+  (which Nearside runs on) doesn't list it among its supported systems. Nearside may stop
+  supporting it if a later feature needs Windows 11.
 
 ## Status
 

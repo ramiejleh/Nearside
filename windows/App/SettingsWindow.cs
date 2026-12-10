@@ -229,6 +229,13 @@ public sealed class SettingsWindow : Window
         cameraSide.SelectionChanged += (_, _) => Video.CameraFeed.Front = cameraSide.SelectedIndex == 1;
         webcam.IsOn = AppSettings.Webcam;
         webcam.Toggled += Video.CameraFeed.SetOn;
+        if (!Video.CameraFeed.Supported)
+        {
+            webcam.IsOn = false;
+            webcam.CanChange = false;
+            webcam.Text = "Needs Windows 11.";
+            cameraSide.IsEnabled = false;
+        }
         automaticUpdates.IsOn = AppSettings.AutomaticUpdates;
         automaticUpdates.Toggled += on => AppSettings.AutomaticUpdates = on;
         motion.SelectedIndex = AppSettings.Smooth ? 0 : 1;

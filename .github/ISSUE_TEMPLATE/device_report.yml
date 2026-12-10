@@ -29,7 +29,7 @@ body:
     id: computer
     attributes:
       label: Computer
-      placeholder: MacBook Air M2, macOS 15.2 (or a PC with Windows 11 24H2, x64 or Arm)
+      placeholder: MacBook Air M2, macOS 15.2 (or a PC with Windows 11 24H2 or Windows 10 22H2, x64 or Arm)
     validations:
       required: true
   - type: input

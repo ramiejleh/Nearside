@@ -316,7 +316,9 @@ The phone and the protocol are the same; a PC is another paired desktop (it says
 - **Notifications:** Windows app notifications, with buttons, a reply box and "Open on PC".
 - **Webcam:** `NearsideCamera.dll`, a Media Foundation media source registered machine-wide,
   which Windows' camera service (Frame Server) loads. The app feeds it NV12 frames over a named
-  pipe; the DLL only accepts `Nearside.exe` from its own folder.
+  pipe; the DLL only accepts `Nearside.exe` from its own folder. Windows 11 only: the DLL links
+  `MFCreateVirtualCamera` (build 22000), so the installer leaves it out on Windows 10 and the app
+  doesn't start the camera there (`CameraFeed.Supported`).
 - **Phone apps:** windows with their own taskbar buttons, Start-menu shortcuts (`nearside:`
   links), a launcher (Ctrl+Alt+N), and Windows Hello before they show.
 - **Updates:** WinSparkle reads `site/appcast-windows.xml`; installers are Inno Setup, per machine.

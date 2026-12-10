@@ -108,7 +108,8 @@ camera, upright however you hold it. The phone's camera is on only while an app 
 phone says so, with a Stop button. Turn it on in **Settings → Phone apps → Phone camera** (macOS
 asks you to allow the camera extension once).
 
-**On Windows:** it's in Teams, Zoom, the Camera app and browsers, installed with the app.
+**On Windows:** it's in Teams, Zoom, the Camera app and browsers, installed with the app. Windows 11
+only: Windows 10 has no virtual cameras.
 
 ## Phone status
 

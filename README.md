@@ -67,7 +67,8 @@ Every feature, the keyboard shortcuts and what differs on Windows: [docs/feature
 
 ## Install
 
-You need macOS 14 or later, or Windows 11, and a phone with Android 11 or later on the same Wi-Fi.
+You need macOS 14 or later, or Windows 11 (Windows 10 22H2 also works, untested and without the
+webcam: see [Windows 10](docs/getting-started.md#windows-10)), and a phone with Android 11 or later on the same Wi-Fi.
 
 1. **Download** Nearside [for Mac](https://github.com/ramiejleh/Nearside/releases/latest/download/Nearside-mac.zip)
    (open the zip, drag Nearside to Applications) or
