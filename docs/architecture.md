@@ -52,6 +52,13 @@ than depending on either.
   trusted network); the computer finds the phone over mDNS (`_adb-tls-connect._tcp`) and restarts
   the helper if needed. It reconnects every 6 h so Android's 7-day adb authorisation never
   lapses.
+- **Without mDNS:** some computers never see the phone's mDNS (a PC on a cable, behind a router
+  that keeps its Wi-Fi's multicast to the Wi-Fi), and phones don't answer mDNS queries sent to
+  them directly. Then the computer tries the phone's last address, and at most every 30 s every
+  address of its /24 on the expected port: Wireless debugging's last one (learned on Wi-Fi, or
+  over USB with `getprop service.adb.tls.port`), or 47414, where the phone app listens unless
+  something else has it (`PhoneAddress`, `Neighbours`). Whatever answers still has to prove the
+  pinned key, or the pairing secret.
 - **USB:** plugging the paired phone in moves the connection to the cable (native IOUSBHost,
   adb's USB protocol with RSA auth; see security.md for how the phone is proven), and open
   windows resume on it; unplugging falls back to Wi-Fi. The cable is exclusive: if stock adb or

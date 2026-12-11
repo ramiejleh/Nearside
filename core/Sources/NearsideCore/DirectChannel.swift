@@ -26,6 +26,9 @@ final class DirectChannel: PhoneChannel {
     var isIdle: Bool { link == nil && !connecting }
 
     nonisolated static let serviceType = "_nearside._tcp"
+    /// Where the phone app listens unless something else has the port (DirectServer.PORT): what's
+    /// tried across this network when mDNS doesn't reach this computer (see PhoneAddress).
+    nonisolated static let port: UInt16 = 47414
     nonisolated static let maxFrame = 16 * 1024 * 1024
 
     /// Finds the pinned phone on this network and connects; nothing happens if it isn't there.
@@ -41,9 +44,25 @@ final class DirectChannel: PhoneChannel {
 
     nonisolated private static func open(pinnedKey: Data, key: AdbKey) -> SecureLink? {
         let name = "nearside-" + pinnedKey.hex.prefix(16)
+        var tried: [PhoneAddress.Endpoint] = []
         for service in Discovery.browse(serviceType) where service.name == name {
             guard let host = Native.ipv4(service.host) else { continue }
-            if let link = try? SecureLink.connect(host: host, port: service.port, key: key, expectedPeerKey: pinnedKey) { return link }
+            let endpoint = PhoneAddress.Endpoint(host: host, port: service.port)
+            tried.append(endpoint)
+            if let link = try? SecureLink.connect(host: host, port: service.port, key: key, expectedPeerKey: pinnedKey) {
+                PhoneAddress.remember(.direct, endpoint)
+                return link
+            }
+        }
+        // mDNS found nothing that worked: the last address, then this network on the app's port.
+        // The phone's key is pinned, so nothing else on the network can pass for it.
+        guard LocalNetwork.current() != nil else { return nil }
+        for endpoint in PhoneAddress.fallback(.direct, sweepPort: port, tried: tried) {
+            if let link = try? SecureLink.connect(host: endpoint.host, port: endpoint.port, key: key, expectedPeerKey: pinnedKey) {
+                Log("discovery").notice("direct: reached the phone without mDNS")
+                PhoneAddress.remember(.direct, endpoint)
+                return link
+            }
         }
         return nil
     }
@@ -302,17 +321,28 @@ public struct DirectPairingOffer: Sendable, Equatable {
         guard let key = Native.key() else { return nil }
         let deadline = Date().addingTimeInterval(seconds)
         while Date() < deadline {
+            var tried: [PhoneAddress.Endpoint] = []
             for service in Discovery.browse(DirectChannel.serviceType) {
-                if let paired = tryPair(service, key: key) { return paired }
+                guard let host = Native.ipv4(service.host) else { continue }
+                let endpoint = PhoneAddress.Endpoint(host: host, port: service.port)
+                tried.append(endpoint)
+                if let paired = tryPair(endpoint, key: key) { return paired }
+            }
+            // mDNS may not reach this computer: the phone app's port across this network too. Any
+            // phone found must still prove it scanned this pairing's code.
+            for endpoint in PhoneAddress.fallback(.direct, sweepPort: DirectChannel.port, tried: tried, interval: 10) {
+                if let paired = tryPair(endpoint, key: key) {
+                    Log("discovery").notice("direct: paired without mDNS")
+                    return paired
+                }
             }
             Thread.sleep(forTimeInterval: 1)
         }
         return nil
     }
 
-    private func tryPair(_ service: Discovery.Service, key: AdbKey) -> (phoneKey: Data, model: String)? {
-        guard let host = Native.ipv4(service.host),
-              let link = try? SecureLink.connect(host: host, port: service.port, key: key, expectedPeerKey: nil) else { return nil }
+    private func tryPair(_ endpoint: PhoneAddress.Endpoint, key: AdbKey) -> (phoneKey: Data, model: String)? {
+        guard let link = try? SecureLink.connect(host: endpoint.host, port: endpoint.port, key: key, expectedPeerKey: nil) else { return nil }
         defer { link.close() }
         let phone = link.peerKeySHA256
         let ask: [String: Any] = ["t": "pair", "proof": Self.proof(secret, role: "computer", phone: phone, computer: computerKey), "name": computerName]
@@ -325,6 +355,7 @@ public struct DirectPairingOffer: Sendable, Equatable {
             let expected = Self.proof(secret, role: "phone", phone: phone, computer: computerKey)
             guard answer["t"] as? String == "paired", let proof = answer["proof"] as? String,
                   Data(proof.utf8).elementsEqualConstantTime(Data(expected.utf8)) else { return nil }
+            PhoneAddress.remember(.direct, endpoint)
             return (phone, answer["model"] as? String ?? "your phone")
         }
         return nil

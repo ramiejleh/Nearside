@@ -116,6 +116,8 @@ class DirectServer : Service() {
         private const val NOTIFICATION = 7301
         private const val CHANNEL = "direct"
         const val SERVICE_TYPE = "_nearside._tcp"
+        /** Where the server listens unless it's taken: the computer's DirectChannel.port. */
+        const val PORT = 47414
         const val MAX_FRAME = 16 * 1024 * 1024
         /** Connections that haven't proven a paired key yet: more wait their turn by being refused. */
         private const val UNVERIFIED = 4
@@ -182,7 +184,20 @@ class DirectServer : Service() {
                 }
                 init(keys.keyManagers, arrayOf(anyClient), SecureRandom())
             }
-            val socket = (tls.serverSocketFactory.createServerSocket(0) as SSLServerSocket).apply {
+            fun listen(port: Int): SSLServerSocket {
+                val socket = tls.serverSocketFactory.createServerSocket() as SSLServerSocket
+                try {
+                    socket.reuseAddress = true
+                    socket.bind(java.net.InetSocketAddress(port))
+                } catch (e: java.io.IOException) {
+                    runCatching { socket.close() }
+                    throw e
+                }
+                return socket
+            }
+            // PORT, so a computer that never sees mDNS (a PC on a cable) can still find the phone
+            // by trying its network on it; any free port if something else has it.
+            val socket = (runCatching { listen(PORT) }.getOrNull() ?: listen(0)).apply {
                 needClientAuth = true
                 enabledProtocols = arrayOf("TLSv1.3")
             }

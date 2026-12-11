@@ -13,6 +13,9 @@ public final class SecureLink: @unchecked Sendable {
     /// checks the key, and the caller pins it).
     public static func connect(host: String, port: UInt16, key: AdbKey, expectedPeerKey: Data?, timeout: TimeInterval = 5) throws -> SecureLink {
         let socket = try TCPSocket(host: host, port: port, timeout: timeout)
+        // A handshake that never comes (something else listening there) gives up too. The
+        // socket turns non-blocking after it, where this has no effect.
+        socket.setReadTimeout(timeout)
         do {
             // The phone's server speaks only after the computer, so no peek for a first byte.
             return SecureLink(try TLSChannel(socket: socket, key: key, expectedPeerKey: expectedPeerKey, peekAfterHandshake: false))

@@ -87,7 +87,11 @@ phone.
 
 The panel says why and what to try. Most often the phone is on another Wi-Fi, or Wireless
 debugging went off when it changed networks: turn it back on, or plug the phone in. Guest and
-office networks often keep devices from reaching each other; a USB cable works there. If the
+office networks often keep devices from reaching each other; a USB cable works there. A PC on a
+network cable works too: if it can't see the phone the usual way, Nearside tries the addresses on
+its network, which takes a few seconds longer. With Wireless debugging, set it up there with the
+phone plugged in; Nearside then finds it over Wi-Fi until the phone restarts or Wireless
+debugging is turned off and on, when plugging it in once more shows Nearside the way again. If the
 phone was reset or removed this computer from its paired devices, choose **Set up again** in the
 panel. Without Wireless debugging, open the Nearside app on the phone once. More in
 [this guide](https://ramiejleh.github.io/Nearside/guides/#not-found).

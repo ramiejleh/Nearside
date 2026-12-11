@@ -1450,6 +1450,7 @@ public final class SyncEngine {
         saveSettingsNow()
         pinnedSerial = nil
         Native.pinnedKey = nil
+        PhoneAddress.forget()
         link.disconnect()
         direct.disconnect()
         directPhoneKey = nil
@@ -1546,6 +1547,7 @@ public final class SyncEngine {
         defaults.set(false, forKey: "setupComplete")
         pinnedSerial = nil
         Native.pinnedKey = nil
+        PhoneAddress.forget()
         await Task.detached { Native.disconnect() }.value
         let titles = [
             "Pair with your phone",
