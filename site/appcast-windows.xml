@@ -8,6 +8,19 @@
     <language>en</language>
     <!-- releases: newest first -->
     <item>
+      <title>Nearside 0.9.8</title>
+      <pubDate>Sat, 12 Dec 2026 16:33:38 GMT</pubDate>
+      <sparkle:version>423</sparkle:version>
+      <sparkle:shortVersionString>0.9.8</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>10.0.19045</sparkle:minimumSystemVersion>
+      <description><![CDATA[<style>:root{color-scheme:light dark}body{font:13px 'Segoe UI',sans-serif;margin:12px 16px;background:Canvas;color:CanvasText}ul{padding-left:18px;margin:0}li{margin:5px 0;line-height:1.4}</style><ul>
+<li><b>Finding your phone on more networks:</b> when the network doesn't pass on discovery (often the case for a PC wired to the router while the phone is on Wi-Fi), Nearside now tries the phone's last address, then looks for it on the PC's network. The phone app updates to 0.6.6 for this.</li>
+<li><b>No more frozen phone-app windows:</b> if the phone stops answering while a phone-app window is open, the window now says it's reconnecting, instead of staying frozen on the last picture.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/ramiejleh/Nearside/releases/download/v0.9.8/Nearside-0.9.8-arm64.exe" sparkle:os="windows-arm64" sparkle:installerArguments="/SILENT /SP- /NOCANCEL /RELAUNCH" type="application/octet-stream" sparkle:edSignature="NhPk0TIG5TUQxBwT2KbFbfDstu4wKwoHZCszgZ83klHHur9VwHXOLeoOfiW1Bm7e9BdXZC75OmDjZeyHNBLdBQ==" length="98464883"/>
+      <enclosure url="https://github.com/ramiejleh/Nearside/releases/download/v0.9.8/Nearside-0.9.8-x64.exe" sparkle:os="windows-x64" sparkle:installerArguments="/SILENT /SP- /NOCANCEL /RELAUNCH" type="application/octet-stream" sparkle:edSignature="w0vZ21N+2BaOzi2dZm6hbD37uOMES5UQUWlwbBvXDOdxAe1wAy/PwMfLQPB4NDcgzY8kasYVkQslh1mB5gCXAQ==" length="117694536"/>
+    </item>
+    <item>
       <title>Nearside 0.9.7</title>
       <pubDate>Thu, 10 Dec 2026 17:32:53 GMT</pubDate>
       <sparkle:version>420</sparkle:version>
