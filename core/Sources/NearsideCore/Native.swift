@@ -246,8 +246,21 @@ enum Native {
             tried.append(endpoint)
             if let adb = attempt(endpoint, name: service.name) { return (adb, .notFound) }
         }
-        // mDNS found nothing that worked: where the phone was last, or (Wireless debugging's port
-        // stays until it's turned off) anything on this network on that port.
+        // mDNS found nothing that worked: the phone itself is asked, where it was last (its port
+        // changes when it restarts or Wireless debugging is turned off and on).
+        if let last = PhoneAddress.last(.adb) {
+            for service in Discovery.ask(last.host, Discovery.connectType) where service.name.hasPrefix("adb-\(serial)-") {
+                let endpoint = PhoneAddress.Endpoint(host: service.host, port: service.port)
+                guard !tried.contains(endpoint) else { continue }
+                tried.append(endpoint)
+                if let adb = attempt(endpoint, name: service.name) {
+                    Log("discovery").notice("adb: reached the phone by asking it directly")
+                    return (adb, .notFound)
+                }
+            }
+        }
+        // Then its last address as it was, or (Wireless debugging's port stays until it's turned
+        // off) anything on this network on that port.
         if LocalNetwork.current() != nil {
             for endpoint in PhoneAddress.fallback(.adb, sweepPort: PhoneAddress.last(.adb)?.port, tried: tried) {
                 // Briefly: the last address may be stale, and each search waits for it.
@@ -280,7 +293,8 @@ enum Native {
     enum PinResult { case pinned, conflict, notFound }
 
     /// Setup only, right after the code-checked pairing: watches the network for up to `wait`
-    /// seconds for devices claiming to be this phone *at the address the pairing reached*. Once
+    /// seconds for devices claiming to be this phone *at the address the pairing reached*
+    /// (over mDNS, and by asking that address directly: mDNS may not reach this computer). Once
     /// one answers it keeps watching for `confirmPasses` more browse rounds, and pins only if
     /// every answer over the whole window had the same key.
     static func pinAfterPairing(serial: String, at pairedHost: String, wait: TimeInterval,
@@ -289,18 +303,32 @@ enum Native {
         disconnect() // never let an earlier live connection stand in for this check
         let deadline = Date().addingTimeInterval(wait)
         var answers: [Data: AdbConnection] = [:] // one connection kept per distinct key
+        var endpoints: [Data: PhoneAddress.Endpoint] = [:]
+        let log = Log("setup")
+        var logged = "" // each different outcome once, not every pass
+        func note(_ line: String) { if line != logged { logged = line; log.notice(line) } }
         var passesSinceFirst = 0
         defer { answers.values.forEach { $0.close() } } // whatever isn't handed over below
 
         while Date() < deadline || (!answers.isEmpty && passesSinceFirst <= confirmPasses) {
-            for service in Discovery.browse(Discovery.connectType) where service.name.hasPrefix("adb-\(serial)-") {
-                guard let host = ipv4(service.host), host == pairedHost,
-                      let adb = try? AdbConnection.connect(host: host, port: service.port, key: key, expectedPeerKey: nil) else { continue }
+            let seen = Discovery.browse(Discovery.connectType).filter { ipv4($0.host) == pairedHost }
+            let asked = Discovery.ask(pairedHost, Discovery.connectType)
+            let ports = Set((seen + asked).filter { $0.name.hasPrefix("adb-\(serial)-") }.map(\.port))
+            if ports.isEmpty { note("the phone's Wireless debugging wasn't found (mDNS: \(seen.count), asked directly: \(asked.count))") }
+            for port in ports {
+                let adb: AdbConnection
+                do {
+                    adb = try AdbConnection.connect(host: pairedHost, port: port, key: key, expectedPeerKey: nil)
+                } catch {
+                    note("found the phone's Wireless debugging, but connecting failed: \(error)")
+                    continue
+                }
                 guard (try? adb.shell("getprop ro.serialno").output) == serial, answers[adb.peerKeySHA256] == nil else {
                     adb.close()
                     continue
                 }
                 answers[adb.peerKeySHA256] = adb
+                endpoints[adb.peerKeySHA256] = PhoneAddress.Endpoint(host: pairedHost, port: port)
             }
             if answers.count > 1 {
                 NSLog("Nearside: \(answers.count) devices claim to be the phone with different keys; not pinning any")
@@ -316,6 +344,7 @@ enum Native {
         guard let (peerKey, chosen) = answers.first, chosen.isAlive else { return .notFound }
         answers = [:] // handed over, not closed
         pinnedKey = peerKey
+        if let endpoint = endpoints[peerKey] { PhoneAddress.remember(.adb, endpoint) }
         lock.withLock {
             connection?.close()
             connection = chosen

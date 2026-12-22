@@ -32,13 +32,6 @@ public enum Discovery {
         return services
     }
 
-    /// adb's service names are "adb-<serial>-<random>": letters, digits, "-" and "_" only.
-    static func isAdbName(_ name: String) -> Bool {
-        !name.isEmpty && name.count <= 128 && name.unicodeScalars.allSatisfy {
-            ($0.isASCII && ($0.properties.isAlphabetic || ("0"..."9").contains($0))) || $0 == "-" || $0 == "_"
-        }
-    }
-
     /// Collects what the callbacks report. Shared with Windows' callback thread, under `lock`.
     private final class Box: @unchecked Sendable {
         let lock = NSLock()

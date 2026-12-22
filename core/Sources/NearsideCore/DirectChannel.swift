@@ -316,11 +316,11 @@ public struct DirectPairingOffer: Sendable, Equatable {
     }
 
     /// Looks for the phone for up to `seconds`: its key and model once paired, nil otherwise.
-    /// Blocking: call it off the main thread.
+    /// Blocking: call it off the main thread, in a task (cancelling that ends the search).
     public func complete(within seconds: TimeInterval) -> (phoneKey: Data, model: String)? {
         guard let key = Native.key() else { return nil }
         let deadline = Date().addingTimeInterval(seconds)
-        while Date() < deadline {
+        while Date() < deadline, !Task.isCancelled {
             var tried: [PhoneAddress.Endpoint] = []
             for service in Discovery.browse(DirectChannel.serviceType) {
                 guard let host = Native.ipv4(service.host) else { continue }

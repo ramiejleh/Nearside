@@ -53,6 +53,11 @@ struct NativeAdbLiveTests {
         #expect(services.contains { $0.port == port })
     }
 
+    @Test func thePhoneAnswersWhenAskedDirectly() {
+        let services = Discovery.ask(host, Discovery.connectType)
+        #expect(services.contains { $0.port == port && $0.host == host })
+    }
+
     @Test func pushPullAndBack() throws {
         let adb = try AdbConnection.connect(host: host, port: port, key: try AdbKey(pemFile: AdbKey.defaultPath), expectedPeerKey: nil)
         defer { adb.close() }

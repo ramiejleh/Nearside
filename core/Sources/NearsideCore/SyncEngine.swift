@@ -371,7 +371,9 @@ public final class SyncEngine {
         directPairing = offer
         setupLog.notice("showing a pairing code, without Wireless debugging")
         directPairingTask = Task {
-            let paired = await Task.detached { offer.complete(within: 600) }.value
+            // Ended with this task: left running, each search held one of the few threads Windows has for these.
+            let search = Task.detached { offer.complete(within: 600) }
+            let paired = await withTaskCancellationHandler { await search.value } onCancel: { search.cancel() }
             guard directPairing == offer else { return }
             directPairing = nil
             guard let paired else { return setupLog.notice("no phone paired within ten minutes") }
@@ -1492,6 +1494,7 @@ public final class SyncEngine {
                 }
                 try? await Task.sleep(for: .seconds(1))
             }
+            guard !Task.isCancelled else { return } // stopped, and maybe started again: those are the new one's
             qrTask = nil
             qrPairing = nil
         }
@@ -1506,6 +1509,7 @@ public final class SyncEngine {
                 guard network != nil, now != nil else { continue } // offline for a moment: same code
                 networkChangedDuringSetup()
             }
+            guard !Task.isCancelled else { return }
             networkTask = nil
         }
     }
@@ -1542,6 +1546,7 @@ public final class SyncEngine {
         guard !isPairing else { return }
         isPairing = true
         setupStartedAt = setupNetworkChanges
+        setupLog.notice("setup started")
         link.disconnect()
         // Forget the old pairing first, so a failed attempt can't leave a half-paired state.
         defaults.set(false, forKey: "setupComplete")
@@ -1562,11 +1567,13 @@ public final class SyncEngine {
 
         // Pairing tells us the phone's hardware serial; from here on only that phone is used.
         setupSteps[0].status = .running
+        setupLog.notice("pairing")
         let host = hostPort.trimmingCharacters(in: .whitespaces)
         let pin = code.trimmingCharacters(in: .whitespaces)
         switch await Task.detached(operation: { Adb.pair(hostPort: host, code: pin) }).value {
         case .success(let paired):
             setupSteps[0].status = .done
+            setupLog.notice("paired")
             pinnedSerial = paired.serial
             pairedPhone = PairedPhone(serial: paired.serial, host: paired.host)
             await finishSetup(from: 1)

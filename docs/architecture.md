@@ -53,8 +53,10 @@ than depending on either.
   the helper if needed. It reconnects every 6 h so Android's 7-day adb authorisation never
   lapses.
 - **Without mDNS:** some computers never see the phone's mDNS (a PC on a cable, behind a router
-  that keeps its Wi-Fi's multicast to the Wi-Fi), and phones don't answer mDNS queries sent to
-  them directly. Then the computer tries the phone's last address, and at most every 30 s every
+  that keeps its Wi-Fi's multicast to the Wi-Fi). A phone does answer an mDNS query sent straight
+  to its address if it asks for a unicast reply (`Discovery.ask`): setup asks the address the
+  pairing reached for Wireless debugging's port, and reconnecting asks the phone's last address.
+  Failing that, the computer tries the last address and port, and at most every 30 s every
   address of its /24 on the expected port: Wireless debugging's last one (learned on Wi-Fi, or
   over USB with `getprop service.adb.tls.port`), or 47414, where the phone app listens unless
   something else has it (`PhoneAddress`, `Neighbours`). Whatever answers still has to prove the
