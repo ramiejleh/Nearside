@@ -8,6 +8,18 @@
     <language>en</language>
     <!-- releases: newest first -->
     <item>
+      <title>Nearside 0.9.9</title>
+      <pubDate>Tue, 22 Dec 2026 19:29:07 +0000</pubDate>
+      <sparkle:version>425</sparkle:version>
+      <sparkle:shortVersionString>0.9.9</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul>
+<li><b>Setup connects on more networks:</b> setup could pair with your phone and then stop at "Paired, but couldn't connect", on networks that don't pass on the phone's announcements. Nearside now also asks the phone directly, when reconnecting too.</li>
+<li><b>Setup's QR code keeps working:</b> leaving the code's page and coming straight back could stop Nearside from noticing the scan.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/ramiejleh/Nearside/releases/download/v0.9.9/Nearside-0.9.9.zip" type="application/octet-stream" sparkle:edSignature="50jROXYZI3mQ6XOS8eKNr4UTOHaZAre0pG9pgvSS7AMAJ6NcbyMdJU7tdgUqp2o3CpudTbid/lfLHn6AYq3TAA==" length="5667156"/>
+    </item>
+    <item>
       <title>Nearside 0.9.8</title>
       <pubDate>Sat, 12 Dec 2026 16:18:31 +0000</pubDate>
       <sparkle:version>423</sparkle:version>
