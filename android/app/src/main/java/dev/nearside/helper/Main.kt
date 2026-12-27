@@ -55,6 +55,8 @@ object Main {
     @JvmStatic
     fun main(args: Array<String>) {
         setProcessName(dev.nearside.Ids.HELPER)
+        // Android starts a shell with none: what's written in /data/local/tmp could be read by any app.
+        android.system.Os.umask(63) // 077
         Looper.prepareMainLooper()
         Workarounds.apply()
 

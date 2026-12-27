@@ -94,7 +94,7 @@ public enum Adb {
     /// The token travels as an env var: only the shell user can read the helper's environment.
     static func startHelper(_ serial: String) -> Result {
         let command = """
-        P=$(pm path \(appPackage) | head -1 | cut -d: -f2); \
+        P=$(pm path \(appPackage) | head -1 | cut -d: -f2); umask 077; \
         NEARSIDE_TOKEN=\(Token.value) CLASSPATH=$P setsid app_process / dev.nearside.helper.Main \
         </dev/null >/data/local/tmp/\(Flavor.helperName).log 2>&1 &
         """
