@@ -86,9 +86,9 @@ public final class PhoneFiles {
         guard let root else { return [] }
         var trail = [root]
         var path = root.path
-        for name in folder.dropFirst(root.path.count).split(separator: "/") {
+        for name in folder.pathParts.dropFirst(root.path.pathParts.count) {
             path += "/" + name
-            trail.append((String(name), path))
+            trail.append((name, path))
         }
         return trail
     }
@@ -114,7 +114,7 @@ public final class PhoneFiles {
 
     /// Plain files and folders, hidden ones left out, folders first.
     nonisolated static func entries(_ listed: [AdbConnection.Entry], in folder: String) -> [PhoneFile] {
-        let shown = listed.filter { !$0.name.hasPrefix(".") && !$0.name.contains("/") && ($0.isFolder || $0.isFile) }
+        let shown = listed.filter { !$0.name.hasPrefix(".") && $0.name.pathParts.count == 1 && ($0.isFolder || $0.isFile) }
             .map { PhoneFile(name: $0.name, path: folder + "/" + $0.name, isFolder: $0.isFolder, size: Int64($0.size), modified: $0.modified) }
         let folders = shown.filter(\.isFolder).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         let files = shown.filter { !$0.isFolder }.sorted { $0.modified > $1.modified }
@@ -124,7 +124,6 @@ public final class PhoneFiles {
     /// Only the roots and what's under them, with no "." or ".." on the way.
     nonisolated static func allowed(_ path: String) -> Bool {
         guard roots.contains(where: { path == $0.path || path.hasPrefix($0.path + "/") }) else { return false }
-        return !path.split(separator: "/", omittingEmptySubsequences: false).dropFirst()
-            .contains { $0.isEmpty || $0 == "." || $0 == ".." }
+        return !path.pathParts.dropFirst().contains { $0.isEmpty || $0 == "." || $0 == ".." }
     }
 }

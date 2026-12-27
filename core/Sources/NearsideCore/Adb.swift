@@ -295,9 +295,7 @@ public enum Adb {
     static var appShareFolder: String { "/sdcard/Android/data/\(appPackage)/files/shared" }
 
     /// Single-quotes a string for the phone's shell.
-    static func shellQuote(_ s: String) -> String {
-        "'" + s.replacingOccurrences(of: "'", with: "'\\''") + "'"
-    }
+    static func shellQuote(_ s: String) -> String { s.shellQuoted }
 
     /// Pushes a file into Download/Nearside (or `folder`), renaming "x.pdf" to "x (2).pdf" if it
     /// exists. Returns the name it got on the phone, or an error message.

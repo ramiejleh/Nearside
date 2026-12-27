@@ -1,4 +1,5 @@
 import Foundation
+import NativeAdb
 import Observation
 
 /// A photo or screenshot on the phone, as its Nearside app lists it (newest 12).
@@ -26,12 +27,12 @@ public struct PhonePhoto: Identifiable, Equatable, Sendable {
     /// from the phone, and the Mac reads it with the shell's rights.
     public init?(json: [String: Any]) {
         guard let id = (json["id"] as? NSNumber)?.int64Value,
-              let name = json["name"] as? String, !name.isEmpty, !name.contains("/"),
+              let name = json["name"] as? String, !name.isEmpty, name.pathParts.count == 1,
               // The name as it will be saved on the Mac, not just as sent.
               Self.imageExtensions.contains((name as NSString).pathExtension.lowercased()),
               Self.imageExtensions.contains((FileNames.safe(name) as NSString).pathExtension.lowercased()),
               let path = json["path"] as? String, path.hasPrefix("/sdcard/"), path.hasSuffix("/" + name),
-              !path.split(separator: "/").contains(where: { $0 == ".." || $0 == "." }),
+              !path.pathParts.contains(where: { $0 == ".." || $0 == "." }),
               let millis = (json["date"] as? NSNumber)?.doubleValue else { return nil }
         self.init(id: id, name: name, path: path, date: Date(timeIntervalSince1970: millis / 1000),
                   isScreenshot: json["screenshot"] as? Bool ?? false,

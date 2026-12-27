@@ -15,6 +15,25 @@ import Testing
         #expect(!PhoneFiles.allowed("/data/local/tmp"))
     }
 
+    /// An accent after a "'" makes it another character to Swift, not to a shell.
+    @Test func quotingHoldsWhateverFollows() throws {
+        for mark in ["", "\u{301}", "\u{200D}", "\u{FE0F}", "\u{20DD}", "\r\n"] {
+            #expect(Array(Adb.shellQuote("a'\(mark)b").utf8) == Array("'a'\\''\(mark)b'".utf8))
+            #if !os(Windows) // it has no sh to try it in
+            let name = "a'\(mark);echo ran;'\(mark)$(echo ran)"
+            let shell = Process(), out = Pipe()
+            shell.executableURL = URL(fileURLWithPath: "/bin/sh")
+            shell.arguments = ["-c", "printf %s \(Adb.shellQuote(name))"]
+            shell.standardOutput = out
+            try shell.run()
+            let said = out.fileHandleForReading.readDataToEndOfFile()
+            #expect(said == Data(name.utf8), "\(mark.unicodeScalars.map(\.value))")
+            #endif
+            #expect(!PhoneFiles.allowed("/sdcard/Download/../\(mark)x"))
+            #expect(!PhoneFiles.allowed("/sdcard/Download/x/..\(mark == "" ? "" : "/")\(mark)"))
+        }
+    }
+
     @Test func foldersFirstThenNewestFiles() {
         let day: TimeInterval = 86_400
         let listed = [
